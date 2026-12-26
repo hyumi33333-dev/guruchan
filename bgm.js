@@ -1,5 +1,5 @@
 // BGM と、声の大きさ。BGM は録画の音にだけ混ぜる（録画中にスピーカーから鳴らすと、マイクがひろって二重になるため）。話している間は、BGM が自動で小さくなる
-const LEN = 54.85608; // くり返しの長さ（ファイルは前後に少し余分を付けてあるので、つなぎ目が途切れない）
+const LEN = 63.15789; // くり返しの長さ（ファイルは前後に少し余分を付けてあるので、つなぎ目が途切れない）
 const LV = [0, .16, .32], db = v => 10 ** (v / 20), clamp = (v, a, b) => Math.min(b, Math.max(a, v)); let raw = {};
 const get = u => raw[u] ||= fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[u]; throw e; });
 export const loadBgm = u => get(u).catch(() => {});

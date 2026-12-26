@@ -67,7 +67,7 @@ const learn = () => { learnN = 0; ears.port.postMessage({ learn: true }); say('�
 const word = async re => { try { if (earOn && !re) { earOn = false; note = ''; msg(''); quiet(); return wordUI(); } await sound(); earOn = true; const t = store.get('ear'); if (t && !re) { ears.port.postMessage(t); say('合言葉を聞いています', 2500); } else learn(); } catch (e) { earOn = false; quiet(); msg('マイクを使えませんでした。ブラウザでマイクを許可してください。（' + e.name + '）'); } wordUI(); };
 $('word').onclick = () => word(); $('again2').onclick = () => word(true);
 let ending = 0; const stopRec = () => { if (mr?.state !== 'recording' || ending) return; if (!bl || !mix) return mr.stop(); const m = mr; mix.fade(.6); ending = setTimeout(() => { ending = 0; m.state === 'recording' && m.stop(); }, 700); }; // BGM は、すっと消してから止める
-// BGM：ぐるぐるまわる（歌なし）。録画していないときに押すと、数秒だけためし聞き
+// BGM：ぐるぐるまわる（オルゴール）。録画していないときに押すと、数秒だけためし聞き
 let bl = Math.min(2, store.get('bgm') | 0); const bgmUrl = () => files?.['bgm_guruguru.m4a'] || './guru/bgm_guruguru.m4a', bgmUI = () => { $('bgm').textContent = 'BGM：' + ['なし', '小さめ', 'ふつう'][bl]; $('bgm').classList.toggle('on', bl > 0); }; bgmUI();
 $('bgm').onclick = () => { bl = (bl + 1) % 3; store.set('bgm', bl); bgmUI(); if (mr?.state === 'recording') return mix?.level(bl); preview(bgmUrl(), bl); say(bl ? 'BGMのためし聞きです。録画中は、スピーカーからは鳴らず、動画にだけ入ります。' : '', 6000); };
 $('rec').onclick = async () => { if (mr?.state === 'recording') return stopRec(); $('rec').disabled = true; hush();
