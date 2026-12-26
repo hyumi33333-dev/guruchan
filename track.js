@@ -1,0 +1,47 @@
+// カメラや動画の人を見て、顔・腕・手（指と手首）の動きを数字にする（MediaPipe。すべて端末の中だけで計算する）
+import { FaceLandmarker, PoseLandmarker, HandLandmarker, FilesetResolver } from './vendor/mp/vision_bundle.mjs';
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export async function makeTracker(delegate = 'GPU') {
+  try { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); if (!e || /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e.UNMASKED_RENDERER_WEBGL))) delegate = e ? 'CPU' : delegate; } catch (e) { delegate = 'CPU'; } // GPU がない端末では、CPU のほうが速い
+  const fs = await FilesetResolver.forVisionTasks('./vendor/mp/wasm'), mk = async (C, f, o) => { try { return await C.createFromOptions(fs, { baseOptions: { modelAssetPath: f, delegate }, runningMode: 'VIDEO', ...o }); } catch (e) { return C.createFromOptions(fs, { baseOptions: { modelAssetPath: f, delegate: 'CPU' }, runningMode: 'VIDEO', ...o }); } };
+  const face = await mk(FaceLandmarker, './vendor/models/face.task', { numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true }), pose = await mk(PoseLandmarker, './vendor/models/pose.task', { numPoses: 1 }), hand = await mk(HandLandmarker, './vendor/models/hand.task', { numHands: 2 }).catch(() => null);
+  let last = -1, cost = 0, turn = 0, P = null, Hd; // 生で動かすとき、1回に25ミリ秒より長くかかる端末では、体と手を1コマずつ交代で見る（書き出しは毎コマ全部見る）
+  return { get cost() { return cost; }, read(src, ms, live = false) { ms = Math.max(ms, last + 1); last = ms; const t = performance.now(), slow = live && cost > 25; turn ^= 1; const f = face.detectForVideo(src, ms); if (!P || !slow || turn) P = pose.detectForVideo(src, ms); if (!Hd || !slow || !turn) Hd = hand?.detectForVideo(src, ms);
+    cost += ((performance.now() - t) * (slow ? 1.4 : 1) - cost) * .1; return { f, p: P, h: Hd, ar: (src.videoWidth || src.width) / (src.videoHeight || src.height) }; } };
+}
+// 見つけた結果 → キャラへの目標。mirror=true なら鏡（自分の右手で、画面の右側の手が動く）
+export function apply(r, st, mirror) {
+  const info = { face: false, body: false }, sg = mirror ? -1 : 1, M = r.f.facialTransformationMatrixes?.[0]?.data;
+  if (M) { info.face = true; const yaw = Math.atan2(M[8], M[10]), pitch = Math.asin(clamp(-M[9], -1, 1)), roll = Math.atan2(M[1], M[5]); st.yaw = clamp(yaw * sg, -1, 1); st.pitch = clamp(pitch, -.6, .6); st.roll = clamp(roll * sg, -.6, .6);
+    const b = Object.fromEntries(r.f.faceBlendshapes[0].categories.map(c => [c.categoryName, c.score])), bl = v => clamp((v - .22) / .38, 0, 1), L = bl(b.eyeBlinkLeft - b.eyeLookDownLeft * .4), R = bl(b.eyeBlinkRight - b.eyeLookDownRight * .4), near = Math.abs(L - R) < .6 || Math.abs(yaw) > .3, m = Math.max(L, R);
+    st.blinkL = near ? m : (mirror ? R : L); st.blinkR = near ? m : (mirror ? L : R); st.mouth = clamp((b.jawOpen - .04) * 1.9, 0, 1); st.smile = clamp((b.mouthSmileLeft + b.mouthSmileRight) * .6, 0, 1); const u = clamp((Math.max(b.browInnerUp, (b.browOuterUpLeft + b.browOuterUpRight) / 2) - .15) * 1.6, 0, 1); st.brow = u; st.frown = clamp(((b.browDownLeft + b.browDownRight) / 2 - .2) * 1.6, 0, 1); st.wide = clamp(((b.eyeWideLeft + b.eyeWideRight) / 2 - .15) * 2, 0, 1); st.pucker = clamp((b.mouthPucker - .35) * 2, 0, 1); st.lost = 0; }
+  else if ((st.lost = (st.lost || 0) + 1) > 8) for (const k of ['yaw', 'pitch', 'roll', 'blinkL', 'blinkR', 'mouth', 'smile', 'brow', 'frown', 'wide', 'pucker']) st[k] *= .85; // 顔が見えない間は、ゆっくり正面にもどる
+  const w = r.p.worldLandmarks?.[0], n = r.p.landmarks?.[0]; st.arms = {};
+  if (w && w[11].visibility > .5 && w[12].visibility > .5) { info.body = true; const v = (a, b) => [(w[b].x - w[a].x) * sg, -(w[b].y - w[a].y), -(w[b].z - w[a].z) * .7], ok = i => w[i].visibility > .5 && n[i].y < 1.02 && n[i].x > -.02 && n[i].x < 1.02; // 画面の外の手は、下げたままにする
+    const s = v(12, 11), hx = Math.abs(s[0]); st.bodyYaw = clamp(-Math.atan2(s[2], hx) * .7 * 1, -.8, .8); st.lean = clamp(Math.atan2(s[1] * sg, hx), -.4, .4);
+    for (const [side, a, b, c] of [['L', 11, 13, 15], ['R', 12, 14, 16]]) { const T = mirror ? (side === 'L' ? 'R' : 'L') : side; if (ok(b)) { st.arms['arm' + T] = v(a, b); if (ok(c)) st.arms['fore' + T] = v(b, c); } } }
+  hands(r, st, mirror, sg);
+  st.legs = {}; follow(w, n, st, sg, r.ar || 1); if (w && [23, 24, 25, 26, 27, 28].every(i => w[i].visibility > .6 && n[i].y < 1)) { const v = (a, b) => [(w[b].x - w[a].x) * sg, -(w[b].y - w[a].y), -(w[b].z - w[a].z) * .6]; for (const [side, a, b, c] of [['L', 23, 25, 27], ['R', 24, 26, 28]]) { const T = mirror ? (side === 'L' ? 'R' : 'L') : side; st.legs['thigh' + T] = v(a, b); st.legs['shin' + T] = v(b, c); } } // 足まで映っているときだけ、足も動かす
+  return info;
+}
+// 足が映っていないとき：肩の動きから、体重の移動・ひざの曲げのび・ジャンプを、なんとなく足へ伝える（基準の場所は、ゆっくり追いかけるので、すわる場所がずれても元にもどる）
+function follow(w, n, st, sg, ar) { const G = st.base || (st.base = { n: 0 }); if (!w || w[11].visibility < .5 || w[12].visibility < .5) { st.sway = (st.sway || 0) * .9; st.dip = (st.dip || 0) * .9; st.hop = 0; return; }
+  const x = (n[11].x + n[12].x) / 2 * ar, y = (n[11].y + n[12].y) / 2, d = Math.max(.05, Math.hypot((n[11].x - n[12].x) * ar, n[11].y - n[12].y)); if (!G.n) Object.assign(G, { x, y, d }); G.n++; const k = G.n < 45 ? .12 : .008; G.x += (x - G.x) * k; G.y += (y - G.y) * k; G.d += (d - G.d) * Math.max(.03, k);
+  const dead = (v, e) => Math.sign(v) * Math.max(0, Math.abs(v) - e), u = dead((x - G.x) / G.d * sg, .04), v = dead((y - G.y) / G.d, .06); st.sway = clamp(u * 1.5, -1, 1); st.dip = clamp(v * 1.4, 0, 1); st.hop = clamp((-v - .10) * .45, 0, .16); }
+// 手：指の曲げ・手のひらの向き・顔のどこにあるか。人の顔の中での場所を、キャラの顔の同じ場所に置きかえる（体の大きさがちがっても、ほっぺにさわればほっぺにとどく）
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], ang = (a, b) => Math.acos(clamp(dot(a, b) / Math.max(1e-9, Math.hypot(...a) * Math.hypot(...b)), -1, 1));
+const FACE = { eye: .685, chin: .531, half: .150 }; // キャラの顔：目の高さ・あごの高さ・顔のはば（半分）
+function hands(r, st, mirror, sg) {
+  const mem = st.handMem || (st.handMem = { R: null, L: null, face: null }), ar = r.ar || 1, q = r.f.faceLandmarks?.[0], pt = p => [p.x * ar, -p.y];
+  if (q) { const l = pt(q[454]), rr = pt(q[234]), e1 = pt(q[33]), e2 = pt(q[263]), ch = pt(q[152]), ex = [e2[0] - e1[0], e2[1] - e1[1]], n = Math.hypot(...ex), x = [ex[0] / n, ex[1] / n], c = [(e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2], y = [-x[1], x[0]], cen = ((l[0] + rr[0]) / 2 - c[0]) * x[0] + ((l[1] + rr[1]) / 2 - c[1]) * x[1]; mem.face = { c: [c[0] + x[0] * cen, c[1] + x[1] * cen], x, y, hw: Math.hypot(l[0] - rr[0], l[1] - rr[1]) / 2 / Math.max(.6, Math.cos(st.yaw || 0)), h: Math.max(.02, -((ch[0] - c[0]) * y[0] + (ch[1] - c[1]) * y[1])), age: 0 }; } else if (mem.face && ++mem.face.age > 90) mem.face = null;
+  const F = mem.face, n = r.p.landmarks?.[0], seen = {}; st.hands = {};
+  for (const [i, L] of (r.h?.landmarks || []).entries()) { const W = r.h.worldLandmarks[i].map(p => [p.x, -p.y, -p.z]), w = pt(L[0]); let side = r.h.handedness?.[i]?.[0]?.categoryName === 'Left' ? 'L' : 'R'; // 左右は、体の手首に近いほうで決める
+    if (n) { const d = k => n[k].visibility > .3 ? Math.hypot(n[k].x * ar - w[0], -n[k].y - w[1]) : 9, a = d(15), b = d(16); if (Math.abs(a - b) > .02) side = a < b ? 'L' : 'R'; } if (seen[side]) side = side === 'L' ? 'R' : 'L'; seen[side] = 1;
+    const T = mirror ? (side === 'L' ? 'R' : 'L') : side, fx = v => [v[0] * sg, v[1], v[2]], up = sub(W[9], W[0]), nm = cross(sub(W[5], W[0]), sub(W[17], W[0])), pn = side === 'R' ? nm : nm.map(v => -v), curl = [clamp((ang(sub(W[2], W[1]), sub(W[4], W[3])) - .30) / 1.1, 0, 1)]; for (const m of [5, 9, 13, 17]) curl.push(clamp((ang(sub(W[m], W[0]), sub(W[m + 3], W[m + 1])) - .30) / 2.3, 0, 1));
+    const h = { dir: fx(up), palm: fx(pn), curl, spread: clamp((ang(sub(W[6], W[5]), sub(W[18], W[17])) - .12) / .55, 0, 1) * (curl[1] < .4 ? 1 : 0), world: true };
+    if (F) { const point = curl[1] < .38 && curl[2] > .45 && curl[3] > .45, P = point ? pt(L[8]) : [(pt(L[9])[0] * .65 + w[0] * .35), (pt(L[9])[1] * .65 + w[1] * .35)], d = [P[0] - F.c[0], P[1] - F.c[1]], u = (d[0] * F.x[0] + d[1] * F.x[1]) / F.hw * sg, v = (d[0] * F.y[0] + d[1] * F.y[1]) / F.h, was = mem[T]?.h.at ? 1.25 : 1, far = Math.hypot(u / 1.55, (v + .35) / 1.55); // 顔の近くにあるときだけ、顔の上の場所で合わせる
+      if (far < was) { const x = clamp(u * FACE.half, -.27, .27), y = FACE.eye + v * (FACE.eye - FACE.chin), f = .20 - .55 * Math.max(0, Math.abs(x) - .17); h.at = [x, clamp(y, .47, .95), point ? f - .01 : Math.abs(x) < .13 ? .33 : mixz(x, f)]; if (point) h.finger = 1; else h.point = 'palm'; } }
+    mem[T] = { h, age: 0 }; st.hands[T] = h; }
+  for (const T of 'RL') if (!st.hands[T] && mem[T]) { if (++mem[T].age < 7) st.hands[T] = mem[T].h; else mem[T] = null; } // 一瞬見えなくなっても、すぐには動かさない
+}
+const mixz = (x, f) => { const k = clamp((Math.abs(x) - .13) / .07, 0, 1); return .33 + (f + .02 - .33) * k; };
