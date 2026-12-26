@@ -1,0 +1,14 @@
+// BGM と、声の大きさ。BGM は録画の音にだけ混ぜる（録画中にスピーカーから鳴らすと、マイクがひろって二重になるため）。話している間は、BGM が自動で小さくなる
+const LEN = 54.85608; // くり返しの長さ（ファイルは前後に少し余分を付けてあるので、つなぎ目が途切れない）
+const LV = [0, .16, .32], db = v => 10 ** (v / 20), clamp = (v, a, b) => Math.min(b, Math.max(a, v)); let raw = {};
+const get = u => raw[u] ||= fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[u]; throw e; });
+export const loadBgm = u => get(u).catch(() => {});
+async function play(ac, u, to) { const b = await ac.decodeAudioData((await get(u)).slice(0)), s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .2; s.loopEnd = .2 + LEN; s.connect(to); s.start(0, .25); return s; }
+// voice：声（と、やまびこ）の出口。out：録画に入る音。声が小さければ持ち上げ、大きすぎる所はおさえる
+export function mixer(ac, voice, out, u, level) { const an = ac.createAnalyser(), up = ac.createGain(), lim = ac.createDynamicsCompressor(), duck = ac.createGain(), vol = ac.createGain(), x = new Float32Array(2048); an.fftSize = 2048; up.gain.value = db(12); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; const mk = ac.createGain(); mk.gain.value = db(-3); vol.gain.value = 0; voice.connect(an); voice.connect(up).connect(lim).connect(mk).connect(out); duck.connect(vol).connect(out);
+  let L = -31, talk = 0, src = null, want = false, lev = level, dead = false; const set = () => vol.gain.setTargetAtTime(LV[lev], ac.currentTime, .12), go = async () => { if (want || !lev) return; want = true; try { const s = await play(ac, u, duck); if (dead) s.stop(); else src = s; } catch (e) { want = false; } };
+  const id = setInterval(() => { an.getFloatTimeDomainData(x); let q = 0; for (const v of x) q += v * v; const e = 10 * Math.log10(q / x.length + 1e-9); if (e > -50) { talk = 9; L += (e - L) * (e > L ? .2 : .015); } else talk = Math.max(0, talk - 1); const t = ac.currentTime; up.gain.setTargetAtTime(db(clamp(-19 - L, 0, 15)), t, .4); duck.gain.setTargetAtTime(talk ? .5 : 1, t, talk ? .07 : .45); }, 50);
+  return { level(n) { lev = n; set(); go(); }, begin() { set(); go(); }, fade(s) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(0, ac.currentTime, s / 4); }, close() { dead = true; clearInterval(id); try { src?.stop(); } catch (e) {} } }; }
+// ためし聞き（録画していないときだけ、スピーカーから数秒）
+let pv; export function preview(u, lev, sec = 7) { hush(); if (!lev) return; const ac = new AudioContext(), g = ac.createGain(); const me = pv = { ac, g }; ac.resume(); g.gain.value = LV[lev] * 1.6; g.connect(ac.destination); play(ac, u, g).then(() => { if (pv !== me) return; me.t = setTimeout(() => { g.gain.setTargetAtTime(0, ac.currentTime, .3); me.t = setTimeout(() => pv === me && hush(), 1500); }, sec * 1000); }).catch(() => pv === me && hush()); }
+export function hush() { if (!pv) return; clearTimeout(pv.t); pv.ac.close(); pv = null; }
