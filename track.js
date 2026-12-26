@@ -21,7 +21,8 @@ export function apply(r, st, mirror) {
     const s = v(12, 11), hx = Math.abs(s[0]); st.bodyYaw = clamp(-Math.atan2(s[2], hx) * .7 * 1, -.8, .8); st.lean = clamp(Math.atan2(s[1] * sg, hx), -.4, .4);
     for (const [side, a, b, c] of [['L', 11, 13, 15], ['R', 12, 14, 16]]) { const T = mirror ? (side === 'L' ? 'R' : 'L') : side; if (ok(b)) { st.arms['arm' + T] = v(a, b); if (ok(c)) st.arms['fore' + T] = v(b, c); } } }
   hands(r, st, mirror, sg);
-  st.legs = {}; follow(w, n, st, sg, r.ar || 1); if (w && [23, 24, 25, 26, 27, 28].every(i => w[i].visibility > .6 && n[i].y < 1)) { const v = (a, b) => [(w[b].x - w[a].x) * sg, -(w[b].y - w[a].y), -(w[b].z - w[a].z) * .6]; for (const [side, a, b, c] of [['L', 23, 25, 27], ['R', 24, 26, 28]]) { const T = mirror ? (side === 'L' ? 'R' : 'L') : side; st.legs['thigh' + T] = v(a, b); st.legs['shin' + T] = v(b, c); } } // 足まで映っているときだけ、足も動かす
+  st.legs = {}; follow(w, n, st, sg, r.ar || 1); if (w && [23, 24, 25, 26, 27, 28].every(i => w[i].visibility > .6 && n[i].y < 1)) { const v = (a, b) => [(w[b].x - w[a].x) * sg, -(w[b].y - w[a].y), -(w[b].z - w[a].z) * .6]; for (const [side, a, b, c] of [['L', 23, 25, 27], ['R', 24, 26, 28]]) { const T = mirror ? (side === 'L' ? 'R' : 'L') : side; st.legs['thigh' + T] = v(a, b); st.legs['shin' + T] = v(b, c); } const G = st.base, y = Math.max(n[27].y, n[28].y), z = (n[11].y + n[12].y) / 2; if (G.f === undefined) { G.f = y; G.s = z; } G.f += (y - G.f) * .07; G.s += (z - G.s) * .07; const u = G.f - y, q = G.s - z; st.hop = clamp(((Math.min(u, q) - Math.abs(u - q)) / Math.max(.05, G.d) - .16) * .5, 0, .16); } else if (st.base) st.base.f = undefined; // 足が見えるときのジャンプは、肩と足首が同じだけ上がったときだけ（後ろへ下がっただけで浮かないように）
+  // 足まで映っているときだけ、足も動かす
   return info;
 }
 // 足が映っていないとき：肩の動きから、体重の移動・ひざの曲げのび・ジャンプを、なんとなく足へ伝える（基準の場所は、ゆっくり追いかけるので、すわる場所がずれても元にもどる）
