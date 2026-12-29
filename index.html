@@ -1,203 +1,1175 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'self' blob: data: https://a.upload.youtube.com https://b.upload.youtube.com https://youtube.googleapis.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><title>絵2枚で動くキャラ</title>
 <style>*{box-sizing:border-box}html{overscroll-behavior:none}body{margin:0;overscroll-behavior:none;height:100vh;height:100dvh;overflow:hidden;background:#dfeae6;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#33413d}canvas#c{position:fixed;inset:0;width:100%;height:100%}#bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button,label.b{border:0;border-radius:99px;padding:12px 18px;min-height:44px;font:inherit;font-size:15px;background:#fffdf8;color:#33413d;box-shadow:0 1px 4px #0003;cursor:pointer}button.on{background:#3f7f78;color:#fff}#msg{position:fixed;top:12px;left:12px;right:12px;width:fit-content;margin:auto;padding:6px 14px;border-radius:16px;background:#fffdf8e6;text-align:center;font-size:15px;line-height:1.5}#msg:empty{display:none}video{position:fixed;right:12px;top:56px;width:112px;border-radius:10px;display:none}#take{position:fixed;inset:0;background:#26323af2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;color:#fff}#take video{position:static;display:block;width:auto;max-width:100%;max-height:58dvh;border-radius:12px}#take div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#take a{border-radius:99px;padding:12px 18px;background:#3f7f78;color:#fff;text-decoration:none}#rec.on{background:#c62f4b}#fps{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));padding:3px 10px;border-radius:12px;background:#0007;color:#fff;font-size:13px;pointer-events:none}#fps:empty{display:none}#key{position:fixed;inset:0;background:#dfeae6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}#key input{font:inherit;font-size:16px;padding:12px;border:1px solid #33413d;border-radius:10px;width:min(320px,100%)}body.tall{background:#190930}body.tall #bar{gap:6px}body.tall button,body.tall label.b{padding:10px 14px;font-size:14px}body.tall #msg{top:calc(max(12px,env(safe-area-inset-top)) + 34px)}body.tall video#v{width:76px;top:calc(max(12px,env(safe-area-inset-top)) + 34px)}body.locked #bar{display:none}body.tall #msg{max-width:calc(100% - 200px)}#echo,#guru,#naru,#puku{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#echo{touch-action:none}#echo.on{background:#6a48b8}#guru.on{background:#e8873a}#puku.on{background:#d9534a}#naru.on{background:#f4527c}body.recing :is(#cam,#yt,#old,#g3,#tabs>:last-child,#word,#bg,#mir),body.recing video#v{display:none!important}body.rec #bar,body.rec #msg,body.rec video{display:none!important}#rig{position:fixed;inset:0;background:#dfeae6;display:none;overflow:auto}#rig .p{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e2725bcc;border:2px solid #fff;touch-action:none}#rig .p span{position:absolute;left:28px;top:2px;font-size:11px;white-space:nowrap;background:#fffc;padding:1px 4px;border-radius:4px}#wrap{position:relative;margin:56px auto 90px;width:min(92vw,60vh)}#wrap img{width:100%;display:block}body.tall #bar{gap:4px;padding-bottom:max(6px,env(safe-area-inset-bottom))}#lvs{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));display:none;background:#c3262e;color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}#lvs.weak{background:#a86a00}#lvd{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px;z-index:9}#lvd>div{background:#fffdf8;border-radius:18px;padding:18px;max-width:420px;max-height:100%;overflow:auto;font-size:14px;line-height:1.7}#lvd b{font-size:17px}#lvd p{margin:8px 0}#lvu{width:100%;font-size:16px;padding:10px;border:1px solid #9bb;border-radius:10px;-webkit-text-security:disc}#lvd button{margin:4px 4px 0 0;background:#e6efec}#lvd #lgo{background:#c3262e;color:#fff}#lerr{color:#b3261e}.dlg{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px;z-index:9}.dlg>div{background:#fffdf8;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:100%;overflow:auto;font-size:14px;line-height:1.7}.dlg b{font-size:17px}.dlg p{margin:8px 0}.dlg button{margin:4px 4px 0 0;background:#e6efec;padding:8px 14px}.dlg #wdo.on{background:#3f7f78;color:#fff}#sms{min-height:3.4em;font-weight:bold;color:#2f625c}.sl{display:block;margin:10px 0}.sl output{float:right;font-weight:bold}.sl input{display:block;width:100%;height:34px;accent-color:#e2574c}.dlg button.on{background:#3f7f78;color:#fff}.dlg #scl{margin-top:14px}.dlg #sgo{background:#e2574c;color:#fff}.dlg button:disabled{opacity:.45}#wdm{min-height:3.4em;font-weight:bold;color:#a8442f}.wr{display:flex;align-items:center;gap:4px;border-top:1px solid #dbe5e1;padding:6px 0}.wr span{flex:1}.wr small{display:block;color:#5d706a}.wr button.on{background:#e2574c;color:#fff}body.tall #pop{display:none!important}#pic.on{background:#3f7f78}#tray{flex:0 0 100%;display:none;gap:8px;align-items:center;overflow-x:auto;background:#fffdf8e6;border-radius:14px;padding:8px;font-size:12.5px;line-height:1.5}#tray.open{display:flex}#tray>*{flex:none}#tray .t{position:relative;width:58px;height:58px;padding:0!important;border-radius:10px;overflow:hidden;background:#26323a center/cover;height:58px!important;min-height:58px!important;color:#fff}#tray .t.on{outline:4px solid #e2574c;outline-offset:-1px}#tray .t span{position:absolute;right:3px;bottom:3px;background:#000a;border-radius:6px;padding:0 5px;font-size:11px;line-height:16px}#tray .t canvas{position:absolute;inset:0;width:100%;height:100%}#tray .n{flex:0 1 auto;min-width:150px}#bar{flex-direction:column;flex-wrap:nowrap;align-items:center}#bar .g,#tabs,#main{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}#bar .g{display:none;background:#fffdf8d9;border-radius:18px;padding:8px}#bar .g.open{display:flex}#bar .g button,#bar .g .b{font-size:14px;padding:0 13px;min-height:40px;line-height:40px;box-shadow:none;background:#e6efec}#bar .g button.on{background:#3f7f78}#bar #echo.on{background:#6a48b8}#bar #guru.on{background:#e8873a}#bar #puku.on{background:#d9534a}#bar #naru.on{background:#f4527c}#tabs{flex-wrap:nowrap;gap:0;background:#000a;border-radius:99px;padding:3px}#tabs button{background:none;box-shadow:none;color:#fff;font-size:13px;padding:0 12px;min-height:36px;white-space:nowrap}#tabs button.on{background:#fffdf8;color:#33413d}#talk{display:none;align-items:center;gap:4px;background:#000a;color:#fff;border-radius:99px;padding:4px 4px 4px 14px;font-size:13px}#talk.open{display:flex}#talk button{background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:bold;padding:0 16px;min-height:44px}#talk button.on{background:#fffdf8;color:#33413d}#main{gap:8px;flex-wrap:nowrap}#main button{font-size:15px!important;font-weight:bold;padding:0 16px!important;min-height:48px;white-space:nowrap}#main #yt,#main #rec.on{background:#c62f4b;color:#fff}#main #rec:not(.on)::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#c62f4b;margin-right:6px}body.tall #main button{font-size:14px!important;padding:0 13px!important}#bar:has(#main #old) #main{flex-wrap:wrap}#lst{margin:10px 0}#lst>div{display:flex;align-items:center;gap:8px;border-top:1px solid #dbe5e1;padding:7px 0}#lst span{flex:1}#lst .ng{color:#b3261e;font-weight:bold}#mn,#pout{display:none}body.recing #mn{display:block;background:#000b;color:#fff;box-shadow:none}body.recing:not(.mopen) :is(#tabs,#tray,#bar .g){display:none!important}body.mopen #cm{display:none!important}body.shown:not(.share) #pout,body.recing.shown:not(.mopen) #pout{display:block}#pout{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));z-index:3;background:#000b!important;color:#fff;box-shadow:none;font-size:13px!important;padding:0 14px!important;min-height:44px}#cm{display:none;position:fixed;left:8px;width:min(74vw,360px);flex-direction:column;gap:6px;z-index:3;font-size:16px;line-height:1.45;pointer-events:none}#cm.open{display:flex}body.rec #cm{display:none}#cmh{display:flex;gap:6px;align-items:center;pointer-events:auto}body #cmh button{font-size:13px;padding:0 12px;min-height:44px;background:#000b;color:#fff;box-shadow:none;white-space:nowrap}body #cmh button.on{background:#3f7f78}body #cmh button.new{background:#e2574c}#cms{align-self:flex-start;background:#a86a00;color:#fff;border-radius:12px;padding:5px 12px;font-size:13px}#cms:empty{display:none}#cml{max-height:var(--h,30dvh);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;pointer-events:auto;-webkit-overflow-scrolling:touch}#cm.big #cml{max-height:52dvh}#cm.min #cml{display:none}#cml>div{align-self:flex-start;max-width:100%;background:#fffdf8ee;color:#26323a;border-radius:14px;padding:6px 12px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#cml small{display:block;font-size:12px;color:#5d706a}#cml .own{background:#dff1ecee}#cml .gift{background:#ffe08aee;font-weight:bold}#cml .sys{background:#e9e2f7ee;font-size:14px}#cmd input[type=text],#cmk{width:100%;font-size:16px;padding:10px;border:1px solid #9bb;border-radius:10px;background:#fff;color:#33413d}#cmk{-webkit-text-security:disc}#cme{min-height:1.7em;font-weight:bold;color:#a8442f}#cme.ok{color:#2f625c}.dlg #cgo{background:#3f7f78;color:#fff}</style>
+<script>window.EL=[];const el=t=>{t=String(t).slice(0,300);if(EL.at(-1)!==t)EL.push(t);if(EL.length>20)EL.shift()};addEventListener('error',e=>el(e.message?e.message+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''):'読みこめない物：'+(e.target?.src||e.target?.href||'').split('/').pop().split('#')[0]),true);addEventListener('unhandledrejection',e=>el(e.reason?.message||e.reason));{const o=console.error;console.error=(...a)=>{el(a.map(x=>x?.message||x).join(' '));o(...a)}}</script>
 <canvas id="c"></canvas><video id="v" playsinline muted></video><div id="msg">読みこみ中…</div><div id="fps"></div><form id="key"><label for="kv">ぐるちゃんのかぎを入れてください</label><input id="kv" autocomplete="off" autocapitalize="off" spellcheck="false"><button>ひらく</button></form>
-<div id="bar"><div id="talk"><span>話す人</span><button data-k="guru">ぐるちゃん</button><button data-k="kura"></button></div><div id="tray"></div><div class="g" id="g0"><button id="guru">目ぐるぐる</button><button id="naru">🍥目</button><button id="puku">ぷくー</button><button id="niya">ニヤリ</button><button id="hold" style="display:none">笑いをこらえる</button><button id="spin">くるっと回る</button><button id="jump">ジャンプ</button><button id="echo">エコー</button></div><div class="g" id="g1"><button id="voice">声：そのまま</button><button id="bgm">BGM：なし</button><button id="op">OP：なし</button><button id="ed">ED：なし</button><button id="only">自分の声だけ：切</button><button id="word">合言葉</button></div><div class="g" id="g2"><button id="who">出る人：ぐるちゃん</button><button id="size">写り：上半身</button><button id="pic">写真・動画</button><button id="bg">背景</button><button id="mir" class="on">鏡</button><button id="turn">うしろを見る</button><input id="pf" type="file" accept="image/*,video/*" multiple hidden></div><div class="g" id="g3"><button id="old" style="display:none">前の録画</button><label class="b">動画で動かす<input id="file" type="file" accept="video/*" hidden></label><button id="pop">出力の窓</button><label class="b" id="mdl" style="display:none">モデルを選ぶ（VRM）<input id="mdf" type="file" accept=".vrm" hidden></label><button id="info" style="display:none">利用条件</button><button id="edit">骨の位置</button></div><div id="tabs"><button>表情・動き</button><button>声・音</button><button>写真・映り方</button><button>ほか</button></div><div id="main"><button id="mn" aria-expanded="false">ボタンを出す</button><button id="cam">カメラで動かす</button><button id="rec">録画する</button><button id="yt">ライブする</button></div></div>
+<div id="bar"><div id="talk"><span>話す人</span><button data-k="guru">ぐるちゃん</button><button data-k="kura"></button></div><div id="tray"></div><div class="g" id="g0"><button id="guru">目ぐるぐる</button><button id="naru">🍥目</button><button id="puku">ぷくー</button><button id="niya">ニヤリ</button><button id="hold" style="display:none">笑いをこらえる</button><button id="spin">くるっと回る</button><button id="jump">ジャンプ</button></div><div class="g" id="g1"><button id="voice">声：そのまま</button><button id="echo">エコー</button><button id="bgm">BGM：なし</button><button id="op">OP：なし</button><button id="ed">ED：なし</button><button id="only">自分の声だけ：切</button><button id="word">合言葉</button></div><div class="g" id="g2"><button id="who">出る人：ぐるちゃん</button><button id="size">写り：上半身</button><button id="pic">写真・動画</button><button id="bg">背景</button><button id="mir" class="on">鏡</button><button id="turn">うしろを見る</button><input id="pf" type="file" accept="image/*,video/*" multiple hidden></div><div class="g" id="g3"><button id="old" style="display:none">前の録画</button><label class="b">動画で動かす<input id="file" type="file" accept="video/*" hidden></label><button id="pop">出力の窓</button><label class="b" id="mdl" style="display:none">モデルを選ぶ（VRM）<input id="mdf" type="file" accept=".vrm" hidden></label><button id="info" style="display:none">利用条件</button><button id="edit">骨の位置</button><button id="help">困ったとき</button></div><div id="tabs"><button>表情・動き</button><button>声・音</button><button>写真・映り方</button><button>ほか</button></div><div id="main"><button id="mn" aria-expanded="false">ボタンを出す</button><button id="cam">カメラで動かす</button><button id="rec">録画する</button><button id="yt">ライブする</button></div></div>
 <button id="pout">写真をしまう</button><div id="cm"><div id="cml" role="log" aria-label="ライブのコメント"></div><div id="cms" role="status"></div><div id="cmh"><button id="cmn">コメント</button><button id="cmr"></button><button id="cmo">設定</button></div></div><div id="cmd" class="dlg"><div><b>ライブのコメント</b><p>コメントは、この画面にだけ出ます。配信の映像には入りません。</p><p>ライブの URL（見る人に渡すほう。「共有」で出る物）</p><input id="cmu" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/live/…"><p>コメントを見るための かぎ（API キー）</p><input id="cmk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><p>かぎを覚えるのは、この端末の中だけです。人に見せないでください。「非公開」のライブのコメントは見られません。ためすときは「限定公開」にしてください。</p><p id="cme" role="status"></p><button id="cgo">コメントをつなぐ</button><button id="cfo">かぎと URL を消す</button><p><b style="font-size:15px">知らせ方</b></p><div id="cmm"></div><p>聞く場所</p><div id="cmp"></div><p id="cmpn"></p><div id="cmw"></div><label class="sl">読む速さ <output id="cmvo"></output><input id="cmv" type="range" min="0.7" max="1.5" step="0.1"></label><button id="cmt">ためしに聞く</button><button id="cmx">とじる</button></div></div><div id="lvs"></div><div id="snd" class="dlg"><div><b>音の確認</b><p>声を5秒だけためし録りすると、BGMと重ねて聞きながら、大きさと声を決められます。</p><button id="sgo">5秒ためし録り</button><button id="spl">聞く</button><p id="sms"></p><label class="sl">BGMの大きさ <output id="sbo"></output><input id="sb" type="range" min="0" max="100" step="5"></label><label class="sl">声の大きさ <output id="svl"></output><input id="sv" type="range" min="-8" max="8" step="1"></label><p>声の種類</p><div id="svo"></div><p>声の仕上げ（ライブ・録画の声にも、そのまま効きます）</p><div id="sfi"></div><p>マイク（変えたら、もう一度ためし録り）</p><div id="smi"></div><p id="sdn"></p><p>雑音が消えないとき（16秒録って、直す前の音をファイルにします。勝手に送られることはありません）</p><button id="spb">雑音をしらべる</button><button id="sps" style="display:none">ファイルを保存</button><button id="scl">とじる</button></div></div><div id="wdd" class="dlg"><div><b>合言葉</b><p>声で、ぐるちゃんの動きを出せます。動きごとに、好きな言葉を1つずつ覚えさせてください。</p><div id="wdl"></div><p id="wdm"></p><button id="wdo"></button><button id="wdc">とじる</button></div></div><div id="lvd"><div><b>YouTubeライブ</b><div id="lst"></div><div id="lvn"><p>YouTube Studio で作った、<b style="font-size:inherit">HLS</b> の「ストリーム URL」を貼ってください。</p><input id="lvu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://a.upload.youtube.com/…"><p>⚠️ この URL は、あなたのチャンネルへ送れる「かぎ」です。人に見せたり、送ったりしないでください。覚えるのはこの端末の中だけです。</p><button id="lrm">覚えた URL を消す</button></div><p id="lerr"></p><p>送るのは、ぐるちゃんの絵と声、「写真・動画」で押して見せた物だけ。あなたの顔は送りません。だれに見えるか（非公開・公開）は、YouTube Studio で決めた設定になります。</p><button id="lgo">送り始める</button><button id="lcl">とじる</button><button id="lch">URL を変える</button></div></div><div id="take"><video id="tv" playsinline controls></video><div><button id="share">送る・保存</button><a id="get">ファイルに保存</a><button id="prev" style="display:none">もう1本前</button><button id="del">この録画を消す</button><button id="again">とじる</button></div><p id="tms" style="margin:0;font-size:15px;text-align:center"></p></div>
 <div id="rig"><div id="wrap"></div><div id="bar"><button id="save">この位置で使う</button><button id="dl">rig.json を保存</button></div></div>
+<script type="module" src="./help.js"></script>
 <script type="module">
-import * as THREE from './vendor/three/three.module.js'; import { Avatar, loadImage, cutout, DEFAULT_RIG } from './avatar.js'; import { loadPuppet } from './puppet.js'; import { mixer, preview, hush, loadBgm } from './bgm.js?3'; import { loadGuru, RIM, drawSoft } from './guru.js'; import { makeStage, drawStage } from './stage.js'; import { live, canLive, readUrl } from './live.js?3'; import { makeEcho } from './echo.js'; import { Show, LAY } from './share.js'; import * as tape from './tape.js?2'; import { Keep } from './keep.js'; import { Cast } from './cast.js'; import { Lips, LAG } from './mine.js'; import { Chat, Reader, videoId } from './comment.js';
+import * as THREE from './vendor/three/three.module.js';
+import { Avatar, loadImage, cutout, DEFAULT_RIG } from './avatar.js';
+import { loadPuppet } from './puppet.js';
+import { mixer, preview, hush, loadBgm } from './bgm.js?3';
+import { loadGuru, RIM, drawSoft } from './guru.js';
+import { makeStage, drawStage } from './stage.js';
+import { live, canLive, readUrl } from './live.js?3';
+import { makeEcho } from './echo.js';
+import { Show, LAY } from './share.js';
+import * as tape from './tape.js?2';
+import { Keep } from './keep.js';
+import { Cast } from './cast.js';
+import { Lips, LAG } from './mine.js';
+import { Chat, Reader, videoId } from './comment.js';
 const NAME = () => rig?.name || 'ぐるちゃん';
-const $ = i => document.getElementById(i), msg = t => $('msg').textContent = t, Q = new URLSearchParams(location.search), rec = Q.has('rec'); if (rec) document.body.classList.add('rec');
-const BG = ['neon', 'arcade', 'earth', 'moon', 'cafe', '#dfeae6', '#00b140', '#f3e7da', '#26323a']; let files, bgi = 0, av, tracker, mirror = !rec, src = null;
-const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, alpha: true, preserveDrawingBuffer: rec }), S = new THREE.Scene(), C = new THREE.PerspectiveCamera(24, 1, .1, 50); R.setPixelRatio(rec ? 1 : Math.min(2, devicePixelRatio)); S.background = new THREE.Color('#dfeae6'); let stage = null; const cast = new Cast(S), cg = cast.root; const show = new Show(() => { trayUI(); if (av) fit(); }), base = () => stage ? drawStage(R, S, C, stage, cast.stage) : R.render(S, C), draw = () => drawSoft(R, av, () => { cast.look(C); if (!show.active) return base(); const bg = S.background, g = cg, z = R.getDrawingBufferSize(new THREE.Vector2()); g.visible = false; base(); R.autoClear = false; show.draw(R, z.x, z.y); g.visible = true; S.background = null; if (stage) stage.group.visible = false; R.clearDepth(); R.render(S, C); if (stage) stage.group.visible = true; S.background = bg; R.autoClear = true; }); // 動く背景（どっつん作・本人採用 2026-12-26）。画面の形に合わせて切り出す（ゆがませない）
-let bgv = null; const BGN = { arcade: 'bg_arcade.mp4', earth: 'bg_earth.mp4' }, BGX = { arcade: .03, earth: .12 }; /* 縦の画面で見せる場所。動かさない（さんちゃそ 2026-12-29「背景が動くと目が回る」「アバターたちは移動はなくしていい」） */ // 止まった絵の背景（どっつん作・本人採用 2026-12-29）。x＝横のどこを見せるか（月は左はし）、z＝少し大きくして、足が手前のかざりに重ならないようにする
-const BGI = { moon: { f: 'bg_moon.webp', w: 'bg_moon_yoko.webp', m: 1 /* 同じ名前の mp4 がある（どっつん作・本人採用 2026-12-29） */, x: 0, y: .55, z: 1 }, cafe: { f: 'bg_cafe.webp', w: 'bg_cafe_yoko.webp', m: 1, x: .5, y: .55, z: 1.07 } }; // 縦の画面では、見せたい物がある左右のはしに寄せる（0＝左はし、1＝右はし）。w＝横の画面用の絵（向きが変わったら入れかえる）、y＝横の全身で、切れる分をどれだけ上にのこすか
- const cover = () => { const T = bgv?.T, v = bgv?.v, I = BGI[bgv?.b]; if (I && bgv.w !== C.aspect > 1) return setBg(bgv.b); const vw = v?.naturalWidth || v?.videoWidth, vh = v?.naturalHeight || v?.videoHeight; if (I && T && vw) { const a = vw / vh / C.aspect, W = bgv.w, z = W ? 1 : I.z; T.repeat.set(Math.min(1, 1 / a) / z, Math.min(1, a) / z); T.offset.set((1 - T.repeat.x) * (W ? .5 : I.x), (1 - T.repeat.y) * (W && view === 'full' ? I.y : 1)); return; } if (!T || !v.videoWidth) return; const a = v.videoWidth / v.videoHeight / C.aspect; T.repeat.set(Math.min(1, 1 / a), Math.min(1, a)); T.offset.set((1 - T.repeat.x) * BGX[bgv.b], (1 - T.repeat.y) / 2); };
-function wave(me, f) { const v = document.createElement('video'); me.m = v; v.muted = v.loop = v.playsInline = true; v.onplaying = () => { if (bgv !== me || me.v === v) return; const T = new THREE.VideoTexture(v), o = me.T; T.colorSpace = THREE.SRGBColorSpace; me.v = v; me.T = T; cover(); S.background = T; o.dispose(); }; v.src = files?.[f] || './guru/' + f; v.play().catch(() => {}); }
-function setBg(b) { if (stage) S.remove(stage.group); stage = null; RIM.value = 0; if (bgv) { if (bgv.m && bgv.m !== bgv.v) { bgv.m.pause(); bgv.m.removeAttribute('src'); bgv.m.load(); } bgv.v.pause?.(); bgv.v.removeAttribute('src'); bgv.v.load?.(); bgv.T.dispose(); bgv = null; }
-  if (BGI[b]) { const v = new Image(), T = new THREE.Texture(v), w = C.aspect > 1, f = w ? BGI[b].w : BGI[b].f, me = bgv = { v, T, b, w }; T.colorSpace = THREE.SRGBColorSpace; T.generateMipmaps = false; T.minFilter = THREE.LinearFilter; S.background = new THREE.Color('#26406f'); v.onload = () => { if (bgv !== me) return; T.needsUpdate = true; cover(); S.background = T; if (BGI[b].m) wave(me, f.replace('webp', 'mp4')); }; v.src = files?.[f] || './guru/' + f; return; }
-  if (BGN[b]) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.src = files?.[BGN[b]] || './guru/' + BGN[b]; const T = new THREE.VideoTexture(v); T.colorSpace = THREE.SRGBColorSpace; const me = bgv = { v, T, b }; S.background = new THREE.Color('#bfe9e2'); v.onloadeddata = () => { if (bgv !== me) return; cover(); S.background = T; }; v.play().catch(() => {}); return; } if (b === 'neon') { stage = makeStage(); S.add(stage.group); RIM.value = 1; b = '#190930'; } S.background = new THREE.Color(b); }
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; let view = Q.get('view') || 'bust';
-// 描く大きさ：Mac の大きい画面をそのまま描くと重くて、録画が1秒14コマに落ちた（2026-12-27、2630x1654）。短いほう 1080・長いほう 1920 までにおさえ、動画にできる偶数の大きさにする
-const ratio = (w, h) => { const m = Math.min(2, devicePixelRatio, 1080 / Math.min(w, h), 1920 / Math.max(w, h)); for (let p = m; p > m * .97; p -= 1e-4) if (!(Math.floor(w * p) % 2) && !(Math.floor(h * p) % 2)) return p; return m; };
-function fit() { let w = innerWidth, h = innerHeight; const tall = !rec && h / w > 1.5; document.body.classList.toggle('tall', tall);
-  const busy = mr?.state === 'recording'; if (tall) { if (!busy) { const H = Math.min(h, Math.round(w * 16 / 9)); $('c').style.height = H + 'px'; $('c').style.width = Math.round(H * 9 / 16) + 'px'; $('c').style.margin = '0 auto'; R.setPixelRatio(1); } [w, h] = [720, 1280]; } else if (!rec) { $('c').style.width = $('c').style.height = ''; if (!busy) R.setPixelRatio(ratio(w, h)); } // スマホの縦画面は 9:16（投稿の形）で描く
-  if (!busy) R.setSize(w, h, false); C.aspect = w / h; cast.place(h > w); const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d' /* 横の画面：ふたりを大きく（さんちゃそ 2026-12-29「小さすぎる」） */, top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : /* 画面では、上の文と下のボタンのぶんをあける */ P.hip.y - .05, hh = Math.max((top - bot) / 2, (tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0; /* 縦の画面の全身は、足の裏（-1）を背景の床の高さ（上から88%）に合わせる */ const D = hh / Math.tan(C.fov * Math.PI / 360) + .25, up = rig?.type === 'guru3d' ? .13 : 0; const L = show.layout(h > w, view), to = L ? [y, D / L[0], up, -L[1] / 2, L[2] / 2] : [y, D, up, 0, 0]; if (rec || !cam3) cam3 = to.slice(); cam3.to = to; aim(); C.updateProjectionMatrix(); cover(); }
-let cam3; function aim(dt = 0) { if (!cam3) return; const k = 1 - Math.exp(-dt * 5); for (let i = 0; i < 5; i++) cam3[i] += (cam3.to[i] - cam3[i]) * k; const [y, D, up] = cam3; C.position.set(0, y + D * Math.sin(up), D * Math.cos(up)); C.lookAt(0, y, 0); const [, , , ox, oy] = cam3, A = C.aspect; if (Math.abs(ox) + Math.abs(oy) > 1e-4) C.setViewOffset(A, 1, ox * A, oy, A, 1); else if (C.view?.enabled) C.clearViewOffset(); } // 写りの切りかえは、すっと寄る・引く
-// 置き場所を知られても、かぎがないとぐるちゃんのデータは開けない（phone_pack.py が暗号にする。かぎは URL の # のうしろか、入力。どこにも送らない）
-async function unlock() { if (files) return files; const d = new Uint8Array(await (await fetch('guru.enc')).arrayBuffer()), te = new TextEncoder(); let k = location.hash.slice(1) || (() => { try { return localStorage.getItem('gk'); } catch (e) {} })();
-  for (;;) { if (k) try { const b = await crypto.subtle.importKey('raw', te.encode(k), 'PBKDF2', false, ['deriveKey']), c = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: 300000 }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']), p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, c, d.slice(28)), n = new DataView(p).getUint32(0), H = JSON.parse(new TextDecoder().decode(new Uint8Array(p, 4, n))); let o = 4 + n; files = {}; for (const [f, len, type, gz] of H) { let b = new Blob([new Uint8Array(p, o, len)], { type }); if (gz) b = new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()], { type }); files[f] = URL.createObjectURL(b); o += len; } try { localStorage.setItem('gk', k); } catch (e) {} $('key').style.display = 'none'; document.body.classList.remove('locked'); return files; } catch (e) { msg('かぎが合いませんでした。もう一度入れてください。'); }
-    else msg(''); $('key').style.display = 'flex'; document.body.classList.add('locked'); k = await new Promise(r => $('key').onsubmit = e => { e.preventDefault(); r($('kv').value.trim()); $('kv').value = ''; }); } }
-// VRM：端末で選んだモデル（この端末の中だけに覚える。どこにも送らない）→ なければ rig.json の file
-const db = () => new Promise((ok, ng) => { const q = indexedDB.open('vrm', 1); q.onupgradeneeded = () => q.result.createObjectStore('m'); q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); }), keep = async f => { const d = await db(); return new Promise((ok, ng) => { const T = d.transaction('m', f === undefined ? 'readonly' : 'readwrite'), o = T.objectStore('m'), q = f === undefined ? o.get('model') : f ? o.put(f, 'model') : o.delete('model'); T.oncomplete = () => ok(q.result); T.onerror = () => ng(T.error); }); };
-let vm; async function vrmModel() { vm ??= await import('./vrm.js'); const own = rec ? null : await keep().catch(() => null); if (own) try { return await vm.loadVrm(own); } catch (e) { await keep(null).catch(() => {}); } if (!rig.file) throw Error('モデルがまだありません'); return vm.loadVrm(rig.file); }
-let F, K, rig; async function build() { const old = av; av = rig.type === 'vrm' ? await vrmModel() : rig.type === 'guru3d' ? await loadGuru('./guru/', rig.enc && await unlock()) : rig.type === 'puppet' ? await loadPuppet(rig) : new Avatar(F, K, rig); if (old) cg.remove(cg.children[0]); cast.mode = cast.talk = 'guru'; cast.add('guru', av); fit(); }
-async function init() {
-  rig = await fetch('rig.json').then(r => r.ok ? r.json() : null).catch(() => null); if (rig?.type) { $('edit').style.display = 'none'; if (rig.type === 'vrm') { $('mdl').style.display = $('info').style.display = ''; $('guru').style.display = $('naru').style.display = $('word').style.display = 'none'; $('puku').textContent = 'むっ'; document.title = rig.name || 'キャラを動かす'; for (const e of document.querySelectorAll('#lvd p')) e.textContent = e.textContent.replaceAll('ぐるちゃん', NAME()); } } else { rig = JSON.parse(localStorage.getItem('rig:' + location.pathname) || 'null') || rig || structuredClone(DEFAULT_RIG); F = cutout(await loadImage('front.png')); K = cutout(await loadImage('back.png')); }
-  const b0 = Q.get('bg'); try { await build(); } catch (e) { if (rec || rig.type !== 'vrm') throw e; msg('「ほか」→「モデルを選ぶ」で、VRM のファイルを選んでください。'); tabGo(3); await new Promise(ok => { picked = ok; }); tabGo(-1); } bgi = rig.type === 'guru3d' ? 0 : BG.indexOf('#dfeae6'); setBg(b0 ? (BG.includes(b0) ? b0 : '#' + b0) : BG[bgi]); addEventListener('resize', fit); msg('「カメラで動かす」を押すと、あなたの動きに合わせます。映像はどこにも送りません。');
+const $ = i => document.getElementById(i), msg = t => $('msg').textContent = t, Q = new URLSearchParams(location.search), rec = Q.has('rec');
+if (rec)
+    document.body.classList.add('rec');
+const BG = ['neon', 'arcade', 'earth', 'moon', 'cafe', '#dfeae6', '#00b140', '#f3e7da', '#26323a'];
+let files, bgi = 0, av, tracker, mirror = !rec, src = null;
+const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, alpha: true, preserveDrawingBuffer: rec }), S = new THREE.Scene(), C = new THREE.PerspectiveCamera(24, 1, .1, 50);
+R.setPixelRatio(rec ? 1 : Math.min(2, devicePixelRatio));
+S.background = new THREE.Color('#dfeae6');
+let stage = null;
+const cast = new Cast(S), cg = cast.root;
+const show = new Show(() => { trayUI(); if (av)
+    fit(); }), base = () => stage ? drawStage(R, S, C, stage, cast.stage) : R.render(S, C), draw = () => drawSoft(R, av, () => { cast.look(C); if (!show.active)
+    return base(); const bg = S.background, g = cg, z = R.getDrawingBufferSize(new THREE.Vector2()); g.visible = false; base(); R.autoClear = false; show.draw(R, z.x, z.y); g.visible = true; S.background = null; if (stage)
+    stage.group.visible = false; R.clearDepth(); R.render(S, C); if (stage)
+    stage.group.visible = true; S.background = bg; R.autoClear = true; });
+let bgv = null;
+const BGN = { arcade: 'bg_arcade.mp4', earth: 'bg_earth.mp4' }, BGX = { arcade: .03, earth: .12 };
+const BGI = { moon: { f: 'bg_moon.webp', w: 'bg_moon_yoko.webp', m: 1, x: 0, y: .55, z: 1 }, cafe: { f: 'bg_cafe.webp', w: 'bg_cafe_yoko.webp', m: 1, x: .5, y: .55, z: 1.07 } };
+const cover = () => { const T = bgv?.T, v = bgv?.v, I = BGI[bgv?.b]; if (I && bgv.w !== C.aspect > 1)
+    return setBg(bgv.b); const vw = v?.naturalWidth || v?.videoWidth, vh = v?.naturalHeight || v?.videoHeight; if (I && T && vw) {
+    const a = vw / vh / C.aspect, W = bgv.w, z = W ? 1 : I.z;
+    T.repeat.set(Math.min(1, 1 / a) / z, Math.min(1, a) / z);
+    T.offset.set((1 - T.repeat.x) * (W ? .5 : I.x), (1 - T.repeat.y) * (W && view === 'full' ? I.y : 1));
+    return;
+} if (!T || !v.videoWidth)
+    return; const a = v.videoWidth / v.videoHeight / C.aspect; T.repeat.set(Math.min(1, 1 / a), Math.min(1, a)); T.offset.set((1 - T.repeat.x) * BGX[bgv.b], (1 - T.repeat.y) / 2); };
+function wave(me, f) { const v = document.createElement('video'); me.m = v; v.muted = v.loop = v.playsInline = true; v.onplaying = () => { if (bgv !== me || me.v === v)
+    return; const T = new THREE.VideoTexture(v), o = me.T; T.colorSpace = THREE.SRGBColorSpace; me.v = v; me.T = T; cover(); S.background = T; o.dispose(); }; v.src = files?.[f] || './guru/' + f; v.play().catch(() => { }); }
+function setBg(b) {
+    if (stage)
+        S.remove(stage.group);
+    stage = null;
+    RIM.value = 0;
+    if (bgv) {
+        if (bgv.m && bgv.m !== bgv.v) {
+            bgv.m.pause();
+            bgv.m.removeAttribute('src');
+            bgv.m.load();
+        }
+        bgv.v.pause?.();
+        bgv.v.removeAttribute('src');
+        bgv.v.load?.();
+        bgv.T.dispose();
+        bgv = null;
+    }
+    if (BGI[b]) {
+        const v = new Image(), T = new THREE.Texture(v), w = C.aspect > 1, f = w ? BGI[b].w : BGI[b].f, me = bgv = { v, T, b, w };
+        T.colorSpace = THREE.SRGBColorSpace;
+        T.generateMipmaps = false;
+        T.minFilter = THREE.LinearFilter;
+        S.background = new THREE.Color('#26406f');
+        v.onload = () => { if (bgv !== me)
+            return; T.needsUpdate = true; cover(); S.background = T; if (BGI[b].m)
+            wave(me, f.replace('webp', 'mp4')); };
+        v.src = files?.[f] || './guru/' + f;
+        return;
+    }
+    if (BGN[b]) {
+        const v = document.createElement('video');
+        v.muted = v.loop = v.playsInline = true;
+        v.src = files?.[BGN[b]] || './guru/' + BGN[b];
+        const T = new THREE.VideoTexture(v);
+        T.colorSpace = THREE.SRGBColorSpace;
+        const me = bgv = { v, T, b };
+        S.background = new THREE.Color('#bfe9e2');
+        v.onloadeddata = () => { if (bgv !== me)
+            return; cover(); S.background = T; };
+        v.play().catch(() => { });
+        return;
+    }
+    if (b === 'neon') {
+        stage = makeStage();
+        S.add(stage.group);
+        RIM.value = 1;
+        b = '#190930';
+    }
+    S.background = new THREE.Color(b);
 }
-let picked; $('mdf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; msg('モデルを読みこみ中…'); try { vm ??= await import('./vrm.js'); const n = await vm.loadVrm(f), o = av; av = n; if (o) cg.remove(cg.children[0]); cast.add('guru', av); fit(); await keep(f).catch(() => {}); picked?.(); msg('このモデルを使います。次に開いたときも、この端末ではこのモデルです。'); } catch (x) { msg('このファイルは使えませんでした。（' + (x.message || x.name) + '）'); } };
+R.shadowMap.enabled = true;
+R.shadowMap.type = THREE.PCFShadowMap;
+let view = Q.get('view') || 'bust';
+const ratio = (w, h) => { const m = Math.min(2, devicePixelRatio, 1080 / Math.min(w, h), 1920 / Math.max(w, h)); for (let p = m; p > m * .97; p -= 1e-4)
+    if (!(Math.floor(w * p) % 2) && !(Math.floor(h * p) % 2))
+        return p; return m; };
+function fit() {
+    let w = innerWidth, h = innerHeight;
+    const tall = !rec && h / w > 1.5;
+    document.body.classList.toggle('tall', tall);
+    const busy = mr?.state === 'recording';
+    if (tall) {
+        if (!busy) {
+            const H = Math.min(h, Math.round(w * 16 / 9));
+            $('c').style.height = H + 'px';
+            $('c').style.width = Math.round(H * 9 / 16) + 'px';
+            $('c').style.margin = '0 auto';
+            R.setPixelRatio(1);
+        }
+        [w, h] = [720, 1280];
+    }
+    else if (!rec) {
+        $('c').style.width = $('c').style.height = '';
+        if (!busy)
+            R.setPixelRatio(ratio(w, h));
+    }
+    if (!busy)
+        R.setSize(w, h, false);
+    C.aspect = w / h;
+    cast.place(h > w);
+    const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d', top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : P.hip.y - .05, hh = Math.max((top - bot) / 2, (tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0;
+    const D = hh / Math.tan(C.fov * Math.PI / 360) + .25, up = rig?.type === 'guru3d' ? .13 : 0;
+    const L = show.layout(h > w, view), to = L ? [y, D / L[0], up, -L[1] / 2, L[2] / 2] : [y, D, up, 0, 0];
+    if (rec || !cam3)
+        cam3 = to.slice();
+    cam3.to = to;
+    aim();
+    C.updateProjectionMatrix();
+    cover();
+}
+let cam3;
+function aim(dt = 0) { if (!cam3)
+    return; const k = 1 - Math.exp(-dt * 5); for (let i = 0; i < 5; i++)
+    cam3[i] += (cam3.to[i] - cam3[i]) * k; const [y, D, up] = cam3; C.position.set(0, y + D * Math.sin(up), D * Math.cos(up)); C.lookAt(0, y, 0); const [, , , ox, oy] = cam3, A = C.aspect; if (Math.abs(ox) + Math.abs(oy) > 1e-4)
+    C.setViewOffset(A, 1, ox * A, oy, A, 1);
+else if (C.view?.enabled)
+    C.clearViewOffset(); }
+async function unlock() {
+    if (files)
+        return files;
+    const d = new Uint8Array(await (await fetch(rig.data || 'guru.enc')).arrayBuffer()), te = new TextEncoder();
+    let k = location.hash.slice(1) || (() => { try {
+        return localStorage.getItem('gk');
+    }
+    catch (e) { } })();
+    for (;;) {
+        if (k)
+            try {
+                const b = await crypto.subtle.importKey('raw', te.encode(k), 'PBKDF2', false, ['deriveKey']), c = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: 300000 }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']), p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, c, d.slice(28)), n = new DataView(p).getUint32(0), H = JSON.parse(new TextDecoder().decode(new Uint8Array(p, 4, n)));
+                let o = 4 + n;
+                files = {};
+                for (const [f, len, type, gz] of H) {
+                    let b = new Blob([new Uint8Array(p, o, len)], { type });
+                    if (gz)
+                        b = new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()], { type });
+                    files[f] = URL.createObjectURL(b);
+                    o += len;
+                }
+                try {
+                    localStorage.setItem('gk', k);
+                }
+                catch (e) { }
+                $('key').style.display = 'none';
+                document.body.classList.remove('locked');
+                return files;
+            }
+            catch (e) {
+                msg('かぎが合いませんでした。もう一度入れてください。');
+            }
+        else
+            msg('');
+        $('key').style.display = 'flex';
+        document.body.classList.add('locked');
+        k = await new Promise(r => $('key').onsubmit = e => { e.preventDefault(); r($('kv').value.trim()); $('kv').value = ''; });
+    }
+}
+const db = () => new Promise((ok, ng) => { const q = indexedDB.open('vrm', 1); q.onupgradeneeded = () => q.result.createObjectStore('m'); q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); }), keep = async (f) => { const d = await db(); return new Promise((ok, ng) => { const T = d.transaction('m', f === undefined ? 'readonly' : 'readwrite'), o = T.objectStore('m'), q = f === undefined ? o.get('model') : f ? o.put(f, 'model') : o.delete('model'); T.oncomplete = () => ok(q.result); T.onerror = () => ng(T.error); }); };
+let vm;
+async function vrmModel() { vm ??= await import('./vrm.js'); const own = rec ? null : await keep().catch(() => null); if (rig.enc)
+    rig.file = (await unlock())['model.vrm']; if (own)
+    try {
+        return await vm.loadVrm(own);
+    }
+    catch (e) {
+        await keep(null).catch(() => { });
+    } if (!rig.file)
+    throw Error('モデルがまだありません'); return vm.loadVrm(rig.file); }
+let F, K, rig;
+async function build() { const old = av; av = rig.solo ? (files = rig.enc ? await unlock() : null, await (await two()).load('./chara2/', files)) : rig.type === 'vrm' ? await vrmModel() : rig.type === 'guru3d' ? await loadGuru('./guru/', rig.enc && await unlock()) : rig.type === 'puppet' ? await loadPuppet(rig) : new Avatar(F, K, rig); if (old)
+    cg.remove(cg.children[0]); cast.mode = cast.talk = rig.solo ? 'kura' : 'guru'; cast.add(cast.talk, av); fit(); }
+async function init() {
+    rig = await fetch('rig.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (rig?.type) {
+        $('edit').style.display = 'none';
+        if (rig.type === 'vrm') {
+            $('mdl').style.display = $('info').style.display = '';
+            $('guru').style.display = $('naru').style.display = $('word').style.display = 'none';
+            $('puku').textContent = 'むっ';
+            document.title = rig.name || 'キャラを動かす';
+        }
+        if (rig.type === 'vrm' || rig.solo) {
+            document.title = NAME();
+            for (const e of document.querySelectorAll('#lvd p,#wdd p,#key label'))
+                e.textContent = e.textContent.replaceAll('ぐるちゃん', NAME());
+        }
+    }
+    else {
+        rig = JSON.parse(localStorage.getItem('rig:' + location.pathname) || 'null') || rig || structuredClone(DEFAULT_RIG);
+        F = cutout(await loadImage('front.png'));
+        K = cutout(await loadImage('back.png'));
+    }
+    const b0 = Q.get('bg');
+    try {
+        await build();
+    }
+    catch (e) {
+        if (rec || rig.type !== 'vrm')
+            throw e;
+        msg('「ほか」→「モデルを選ぶ」で、VRM のファイルを選んでください。');
+        tabGo(3);
+        await new Promise(ok => { picked = ok; });
+        tabGo(-1);
+    }
+    bgi = rig.type === 'guru3d' && !rig.solo ? 0 : BG.indexOf('#dfeae6');
+    setBg(b0 ? (BG.includes(b0) ? b0 : '#' + b0) : BG[bgi]);
+    addEventListener('resize', fit);
+    msg('「カメラで動かす」を押すと、あなたの動きに合わせます。映像はどこにも送りません。');
+}
+let picked;
+$('mdf').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f)
+    return; msg('モデルを読みこみ中…'); try {
+    vm ??= await import('./vrm.js');
+    const n = await vm.loadVrm(f), o = av;
+    av = n;
+    if (o)
+        cg.remove(cg.children[0]);
+    cast.add('guru', av);
+    fit();
+    await keep(f).catch(() => { });
+    picked?.();
+    msg('このモデルを使います。次に開いたときも、この端末ではこのモデルです。');
+}
+catch (x) {
+    msg('このファイルは使えませんでした。（' + (x.message || x.name) + '）');
+} };
 $('info').onclick = () => { const t = Object.entries(vm.terms(av.vrm)).map(([k, v]) => k + '：' + (v || '書いていない')).join('\n'); alert('このモデルに書いてある条件\n\n' + t); };
-let blinkAt = 2; function idle(t) { const s = av.state; s.yaw = Math.sin(t * .6) * .18; s.pitch = Math.sin(t * .8) * .05; s.roll = Math.sin(t * .5) * .05; s.bodyYaw = s.yaw * .3; s.lean = 0; s.sway = Math.sin(t * .9) * .28; s.dip = Math.max(0, Math.sin(t * 1.8)) * .06; s.hop = 0; s.base = null; s.legs = {}; s.arms = {}; s.hands = {}; s.handMem = null; s.gx = s.gy = s.mouth = s.smile = s.brow = s.frown = s.wide = s.pucker = 0; if (t > blinkAt + .13) blinkAt = t + 2 + Math.random() * 3; s.blinkL = s.blinkR = t > blinkAt ? 1 : 0; }
-let pt = 0, fn = 0, f0 = 0, raf = 0, ran = 0; const loop = ms => { raf = performance.now(); run(ms); requestAnimationFrame(loop); }, run = ms => { ms = Math.max(ms, pt * 1000 + 1); const n0 = performance.now(); if (lv && ran && n0 - ran > 2500) { ac?.resume(); say('画面をはなれている間は、ライブが止まっていました。', 6000); } ran = n0; if (src) { fn++; if (ms - f0 > 1000) { $('fps').textContent = `1秒に ${Math.round(fn * 1000 / (ms - f0))} コマ`; fn = 0; f0 = ms; } } else if ($('fps').textContent) $('fps').textContent = ''; const t = ms / 1000, dt = Math.min(.1, t - pt); pt = t; const v = $('v');
-  if (src && v.readyState >= 2) { if (v.currentTime !== loop.vt || src === 'cam') { loop.vt = v.currentTime; const rd = tracker.read(v, ms, !rec), i = apply_(rd, av.state, mirror); lipsGo(rd, ms / 1000); msg(note ? note : i.face ? '' : '顔が見えません。明るい所で正面を向いてください。'); } } else { idle(t); if (only && !gopen) { gopen = true; gateGo(); } }
-  av.state.step = 0; doSpin(dt); moveAll(dt); aim(dt); show.update(dt); draw(); if (lv) try { lv.frame(); } catch (e) { lv.err = '' + e; lv.stop(); } };
-// ほかの窓で作業している間（この窓がかくれると、ブラウザは絵の更新を止める）も、見せている・録っている・送っているときは、別の時計で動かしつづける
-const clock = rec ? null : new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' }))); if (clock) clock.onmessage = () => { const n = performance.now(); if (raf && n - raf > 200 && n - ran > 28 && (recing() || show.on || pw && !pw.closed)) run(n); };
-let apply_; async function track() { if (tracker) return; msg('動きを見る部品を準備中…（はじめだけ少しかかります）'); const T = await import('./track.js?2'); apply_ = T.apply; tracker = await T.makeTracker(rec ? 'CPU' : 'GPU'); }
-$('cam').onclick = async () => { const v = $('v'); if (src === 'cam') { v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; src = null; wl?.release(); v.style.display = 'none'; $('cam').classList.remove('on'); $('cam').textContent = 'カメラで動かす'; msg('カメラを止めました。'); return; }
-  try { await track(); v.removeAttribute('src'); v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false }); await v.play(); v.style.display = 'block'; v.style.transform = mirror ? 'scaleX(-1)' : ''; src = 'cam'; awake(); $('cam').classList.add('on'); $('cam').textContent = 'カメラを止める'; } catch (e) { msg('カメラを使えませんでした。ブラウザでカメラを許可してください。（' + e.name + '）'); } };
-$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; const v = $('v'); if (src === 'cam') $('cam').click(); await track(); v.srcObject = null; v.src = URL.createObjectURL(f); v.loop = true; await v.play(); v.style.display = 'block'; src = 'file'; };
-let wl; const awake = async () => { try { if (src && document.visibilityState === 'visible') wl = await navigator.wakeLock?.request('screen'); } catch (e) {} }; document.addEventListener('visibilitychange', awake); // 使っている間は、画面が消えないように
-const TB = [...$('tabs').children]; let tab = -1; const tabGo = k => { tab = k; TB.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-expanded', i === k); $('g' + i).classList.toggle('open', i === k); }); }; TB.forEach((b, i) => { b.onclick = () => { if (i !== 2 || tab === i) trayOpen(false); tabGo(tab === i ? -1 : i); }; }); tabGo(-1); /* 録画・ライブの間は、ボタンをしまっておく（顔にかからないように）。「ボタンを出す」で出す */ function menu(on) { document.body.classList.toggle('mopen', on); $('mn').textContent = on ? 'しまう' : 'ボタンを出す'; $('mn').setAttribute('aria-expanded', on); if (on && tab < 0) tabGo(0); if (!on) trayOpen(false); } $('mn').onclick = () => menu(!document.body.classList.contains('mopen')); // 引き出しは1つだけ開く。もう一度押すとしまう
-const VN = { bust: '上半身', full: '全身', up: 'アップ' }; $('size').onclick = () => { view = { bust: 'full', full: 'up', up: 'bust' }[view] || 'bust'; $('size').textContent = '写り：' + VN[view]; fit(); };
-let spin = 0, more = 0, laps = 0, back = 0; $('spin').onclick = () => { if (spin) more = 1; else spin = 1e-6; $('spin').classList.add('on'); }; // くるっと1周（回っている間にもう一度押すと、もう1周）
-// 背景は動かさない（2026-12-29。前は、横へ大きく寄ったときに流していた）。絵の中の波や雲だけが動く。止められた動画は、さわったとき・画面にもどったときに動かし直す
-for (const e of ['pointerdown', 'visibilitychange']) addEventListener(e, () => { const v = bgv?.m || bgv?.v; if (!document.hidden && v?.play && v.paused) v.play().catch(() => {}); }, true);
-function doSpin(dt) { if (!spin) return; const s = av.state; spin = Math.min(1, spin + dt / 1.7); s.turn = (laps + spin * spin * spin * (spin * (spin * 6 - 15) + 10)) * 2 * Math.PI + back; s.step = Math.min(1, spin * 5, (1 - spin) * 4); if (spin < 1) return; laps++; s.step = 0; spin = more ? 1e-6 : 0; more = 0; if (!spin) $('spin').classList.remove('on'); }
-// ジャンプ：しゃがむ → 跳ぶ → 着地で少し沈む（1.15秒）。カメラで動いている間も、顔・腕の動きはそのまま。跳んでいる間に押すと、もう1回。計算のあとで、カメラが決めた値にもどす
-let ju = 0, jmore = 0; $('jump').onclick = () => { if (ju) jmore = 1; else ju = 1e-6; $('jump').classList.add('on'); };
-function moveAll(dt) { if (!ju) return cast.update(dt); const s = av.state, h = s.hop, d = s.dip; ju += Math.min(dt, .05); const a = (ju - .22) / .60; s.hop = a > 0 && a < 1 ? .17 * 4 * a * (1 - a) : 0; s.dip = Math.max(d || 0, a <= 0 ? .8 : a > .93 && ju < 1.0 ? .65 : 0); cast.update(dt); s.hop = h; s.dip = d; if (ju < 1.15) return; ju = jmore ? 1e-6 : 0; jmore = 0; if (!ju) $('jump').classList.remove('on'); }
-$('turn').onclick = () => { back = back ? 0 : Math.PI; if (!spin) av.state.turn = laps * 2 * Math.PI + back; $('turn').textContent = back ? 'まえを見る' : 'うしろを見る'; };
+let blinkAt = 2;
+function idle(t) { const s = av.state; s.yaw = Math.sin(t * .6) * .18; s.pitch = Math.sin(t * .8) * .05; s.roll = Math.sin(t * .5) * .05; s.bodyYaw = s.yaw * .3; s.lean = 0; s.sway = Math.sin(t * .9) * .28; s.dip = Math.max(0, Math.sin(t * 1.8)) * .06; s.hop = 0; s.base = null; s.legs = {}; s.arms = {}; s.hands = {}; s.handMem = null; s.gx = s.gy = s.mouth = s.smile = s.brow = s.frown = s.wide = s.pucker = 0; if (t > blinkAt + .13)
+    blinkAt = t + 2 + Math.random() * 3; s.blinkL = s.blinkR = t > blinkAt ? 1 : 0; }
+let pt = 0, fn = 0, f0 = 0, raf = 0, ran = 0;
+const loop = ms => { raf = performance.now(); run(ms); requestAnimationFrame(loop); }, run = ms => {
+    ms = Math.max(ms, pt * 1000 + 1);
+    const n0 = performance.now();
+    if (lv && ran && n0 - ran > 2500) {
+        ac?.resume();
+        say('画面をはなれている間は、ライブが止まっていました。', 6000);
+    }
+    ran = n0;
+    if (src) {
+        fn++;
+        if (ms - f0 > 1000) {
+            $('fps').textContent = `1秒に ${Math.round(fn * 1000 / (ms - f0))} コマ`;
+            fn = 0;
+            f0 = ms;
+        }
+    }
+    else if ($('fps').textContent)
+        $('fps').textContent = '';
+    const t = ms / 1000, dt = Math.min(.1, t - pt);
+    pt = t;
+    const v = $('v');
+    if (src && v.readyState >= 2) {
+        if (v.currentTime !== loop.vt || src === 'cam') {
+            loop.vt = v.currentTime;
+            const rd = tracker.read(v, ms, !rec), i = apply_(rd, av.state, mirror);
+            lipsGo(rd, ms / 1000);
+            msg(note ? note : i.face ? '' : '顔が見えません。明るい所で正面を向いてください。');
+        }
+    }
+    else {
+        idle(t);
+        if (only && !gopen) {
+            gopen = true;
+            gateGo();
+        }
+    }
+    av.state.step = 0;
+    doSpin(dt);
+    moveAll(dt);
+    aim(dt);
+    show.update(dt);
+    draw();
+    if (lv)
+        try {
+            lv.frame();
+        }
+        catch (e) {
+            lv.err = '' + e;
+            lv.stop();
+        }
+};
+const clock = rec ? null : new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' })));
+if (clock)
+    clock.onmessage = () => { const n = performance.now(); if (raf && n - raf > 200 && n - ran > 28 && (recing() || show.on || pw && !pw.closed))
+        run(n); };
+let apply_;
+async function track() { if (tracker)
+    return; msg('動きを見る部品を準備中…（はじめだけ少しかかります）'); const T = await import('./track.js?2'); apply_ = T.apply; tracker = await T.makeTracker(rec ? 'CPU' : 'GPU'); }
+$('cam').onclick = async () => {
+    const v = $('v');
+    if (src === 'cam') {
+        v.srcObject.getTracks().forEach(t => t.stop());
+        v.srcObject = null;
+        src = null;
+        wl?.release();
+        v.style.display = 'none';
+        $('cam').classList.remove('on');
+        $('cam').textContent = 'カメラで動かす';
+        msg('カメラを止めました。');
+        return;
+    }
+    try {
+        await track();
+        v.removeAttribute('src');
+        v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+        await v.play();
+        v.style.display = 'block';
+        v.style.transform = mirror ? 'scaleX(-1)' : '';
+        src = 'cam';
+        awake();
+        $('cam').classList.add('on');
+        $('cam').textContent = 'カメラを止める';
+    }
+    catch (e) {
+        msg('カメラを使えませんでした。ブラウザでカメラを許可してください。（' + e.name + '）');
+    }
+};
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (!f)
+    return; const v = $('v'); if (src === 'cam')
+    $('cam').click(); await track(); v.srcObject = null; v.src = URL.createObjectURL(f); v.loop = true; await v.play(); v.style.display = 'block'; src = 'file'; };
+let wl;
+const awake = async () => { try {
+    if (src && document.visibilityState === 'visible')
+        wl = await navigator.wakeLock?.request('screen');
+}
+catch (e) { } };
+document.addEventListener('visibilitychange', awake);
+const TB = [...$('tabs').children];
+let tab = -1;
+const tabGo = k => { tab = k; TB.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-expanded', i === k); $('g' + i).classList.toggle('open', i === k); }); };
+TB.forEach((b, i) => { b.onclick = () => { if (i !== 2 || tab === i)
+    trayOpen(false); tabGo(tab === i ? -1 : i); }; });
+tabGo(-1);
+function menu(on) { document.body.classList.toggle('mopen', on); $('mn').textContent = on ? 'しまう' : 'ボタンを出す'; $('mn').setAttribute('aria-expanded', on); if (on && tab < 0)
+    tabGo(0); if (!on)
+    trayOpen(false); }
+$('mn').onclick = () => menu(!document.body.classList.contains('mopen'));
+const VN = { bust: '上半身', full: '全身', up: 'アップ' };
+$('size').onclick = () => { view = { bust: 'full', full: 'up', up: 'bust' }[view] || 'bust'; $('size').textContent = '写り：' + VN[view]; fit(); };
+let spin = 0, more = 0, laps = 0, back = 0;
+$('spin').onclick = () => { if (spin)
+    more = 1;
+else
+    spin = 1e-6; $('spin').classList.add('on'); };
+for (const e of ['pointerdown', 'visibilitychange'])
+    addEventListener(e, () => { const v = bgv?.m || bgv?.v; if (!document.hidden && v?.play && v.paused)
+        v.play().catch(() => { }); }, true);
+function doSpin(dt) { if (!spin)
+    return; const s = av.state; spin = Math.min(1, spin + dt / 1.7); s.turn = (laps + spin * spin * spin * (spin * (spin * 6 - 15) + 10)) * 2 * Math.PI + back; s.step = Math.min(1, spin * 5, (1 - spin) * 4); if (spin < 1)
+    return; laps++; s.step = 0; spin = more ? 1e-6 : 0; more = 0; if (!spin)
+    $('spin').classList.remove('on'); }
+let ju = 0, jmore = 0;
+$('jump').onclick = () => { if (ju)
+    jmore = 1;
+else
+    ju = 1e-6; $('jump').classList.add('on'); };
+function moveAll(dt) { if (!ju)
+    return cast.update(dt); const s = av.state, h = s.hop, d = s.dip; ju += Math.min(dt, .05); const a = (ju - .22) / .60; s.hop = a > 0 && a < 1 ? .17 * 4 * a * (1 - a) : 0; s.dip = Math.max(d || 0, a <= 0 ? .8 : a > .93 && ju < 1.0 ? .65 : 0); cast.update(dt); s.hop = h; s.dip = d; if (ju < 1.15)
+    return; ju = jmore ? 1e-6 : 0; jmore = 0; if (!ju)
+    $('jump').classList.remove('on'); }
+$('turn').onclick = () => { back = back ? 0 : Math.PI; if (!spin)
+    av.state.turn = laps * 2 * Math.PI + back; $('turn').textContent = back ? 'まえを見る' : 'うしろを見る'; };
 $('mir').onclick = () => { mirror = !mirror; $('mir').classList.toggle('on', mirror); $('v').style.transform = mirror ? 'scaleX(-1)' : ''; };
-const BGL = { neon: 'ネオン', arcade: 'ゲームセンター', earth: '地球とお猿', moon: '月光テラス', cafe: 'クラゲカフェ' }; $('bg').onclick = () => { let b; do b = BG[bgi = (bgi + 1) % BG.length]; while ((BGN[b] || BGI[b]) && rig.type !== 'guru3d'); setBg(b); $('bg').textContent = '背景：' + (BGL[b] || '1色'); };
+const BGL = { neon: 'ネオン', arcade: 'ゲームセンター', earth: '地球とお猿', moon: '月光テラス', cafe: 'クラゲカフェ' };
+$('bg').onclick = () => { let b; do
+    b = BG[bgi = (bgi + 1) % BG.length];
+while ((BGN[b] || BGI[b]) && (rig.type !== 'guru3d' || files && !files[BGN[b] || BGI[b].f])); setBg(b); $('bg').textContent = '背景：' + (BGL[b] || '1色'); };
 const JP = { headTop: '頭のてっぺん', chin: 'あご', eyeR: '目（画面の左）', eyeL: '目（画面の右）', mouth: '口', neck: '首', shoulderR: '肩（左）', elbowR: 'ひじ（左）', wristR: '手首（左）', shoulderL: '肩（右）', elbowL: 'ひじ（右）', wristL: '手首（右）', hip: '腰', hipR: '足のつけ根（左）', kneeR: 'ひざ（左）', ankleR: '足首（左）', hipL: '足のつけ根（右）', kneeL: 'ひざ（右）', ankleL: '足首（右）' };
-// 声と録画。声は端末の中で変える。録画には、変えたあとの声だけが入る（自分の顔は入らない）
-const VO = [['そのまま', 0, 1], ['ふんわり', 1.5, 1.04], ['かわいい', 4.5, 1.14], ['低い', -4, .9]]; VO.push(['おっとり', 3, 1.08, .3, 1]); const vp = v => ({ semi: v[1], form: v[2], flat: v[3] || 0, warm: v[4] || 0 }); let vi = 0, vo, pol, fi = 0, trial, mic, mr, ac, take, r0 = 0; const vname = () => '声：' + VO[vi][0];
-const setV = n => { vi = n; store.set(cast.talk === 'kura' ? 'voiceK' : 'voice', vi); $('voice').textContent = vname(); $('voice').classList.toggle('on', vi > 0); for (const c of [vo, trial?.c?.vo]) c?.port.postMessage(vp(VO[vi])); }; const setF = n => { fi = n; store.set('fin', n); for (const c of [pol, trial?.c?.pol]) c?.port.postMessage({ amt: n }); }; $('voice').onclick = () => { setV((vi + 1) % VO.length); sndUI(); };
-// マイクは、録画中か、合言葉を聞いている間だけ使う
-let out, pre, fin, mix, ears, earOn = false, setEcho; const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) {} }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-// 音の通り道：マイク → 大きさをそろえる → 声を変える → エコー → BGM と混ぜる → 割れ止め。録画・ライブ・ためし録りで同じ物を使う
-const micS = () => store.get('mic' + micB) ?? (micB ? -18 : -42); let dnw, dnst = ''; const newAC = () => { try { return new AudioContext({ sampleRate: 48000 }); } catch (e) { return new AudioContext(); } }; // 雑音消しは 48kHz 用。スマホが 44.1kHz を選ぶことがあるので、そろえる
-const loadAudio = async a => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?7', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
-function chain(a, m, dest) { const vo = new AudioWorkletNode(a, 'voice', { outputChannelCount: [1], processorOptions: vp(VO[vi]) }), pol = new AudioWorkletNode(a, 'polish', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amt: fi } }), bus = a.createGain(), lev = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS(), wasm: dnw } }), pre = a.createGain(), fin = new AudioWorkletNode(a, 'limit', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' }); lev.port.onmessage = e => { const d = e.data; if (d?.err) { console.error('雑音消し', d.err); dnst = '雑音消し：動いていません'; } else if (d?.sr) dnst = '雑音消し：' + (d.dn ? '動いています' : '動いていません') + '（' + d.sr / 1000 + 'kHz）'; else store.set('mic' + micB, d); if (d?.err || d?.sr) $('sdn').textContent = dnst; }; m.connect(lev).connect(vo).connect(pol).connect(bus); pre.connect(fin).connect(dest); const mix = mixer(a, bus, lev, pre, bgmUrl(), bl); mix.voice(vdb, .001); return { vo, pol, bus, lev, pre, fin, mix }; }
-// iPhone は、マイクを使うと音の出方が「通話用」に変わり、終わってもページの音がとても小さいままになることがある。使う前と後で、はっきり切りかえる
-const ses = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
-// マイクの使い方。通話用（はじめの設定）は、スマホの「通話のときの音の直し」が効いて、離れても声が大きく、雑音が小さくなるはず。合わない機種のために、そのままも選べる
-let micB = store.get('micB') ?? 1; const getMic = (o = { echoCancellation: !!micB, noiseSuppression: true, autoGainControl: true }) => { ses('play-and-record'); return navigator.mediaDevices.getUserMedia({ audio: o, video: false }); };
-// 自分の声だけ：口が動いている間だけ、マイクを開く（mine.js）。ページから流す曲・動画の音は、別の通り道なので消えない
-var gate, lips = new Lips(), only = store.get('only') ? 1 : 0, gopen = true, mq = []; const gateGo = f => { const o = !only || gopen; if (f || gateGo.o !== o || gateGo.n !== only) { gateGo.o = o; gateGo.n = only; gate?.port.postMessage({ on: only, open: o ? 1 : 0, lag: LAG }); } }, holdMic = h => { holdMic.v = h ? 1 : 0; gate?.port.postMessage({ hold: holdMic.v }); }, onlyUI = () => { $('only').textContent = '自分の声だけ：' + (only ? '入' : '切'); $('only').classList.toggle('on', !!only); };
-const lipsGo = (r, t) => { if (!only) return; const b = r.f.faceBlendshapes?.[0]?.categories; gopen = lips.read(b && Object.fromEntries(b.map(c => [c.categoryName, c.score])), t); gateGo(); const s = av.state; mq.push([t, s.mouth, s.pucker]); while (mq.length > 1 && mq[1][0] <= t - LAG) mq.shift(); s.mouth = mq[0][1]; s.pucker = mq[0][2]; };
-$('only').onclick = () => { only = only ? 0 : 1; store.set('only', only); lips = new Lips(); mq = []; gopen = true; gateGo(true); onlyUI(); say(only ? 'カメラで、あなたの口が動いている間だけ、マイクの音が入ります。' + (src ? '' : '「カメラで動かす」を押すと効きます。') : 'まわりの声も入ります。', 7000); }; onlyUI();
-async function sound() { if (ac) return; mic = await getMic(); const a = newAC(); await a.resume(); await loadAudio(a); const m = gate = new AudioWorkletNode(a, 'mine', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' }); a.createMediaStreamSource(mic).connect(m); gateGo(true); holdMic(holdMic.v); out = a.createMediaStreamDestination(); const c = chain(a, m, out); ({ vo, pol, pre, fin, mix } = c); setEcho = makeEcho(a, pol, c.bus); ears = new AudioWorkletNode(a, 'ear', { numberOfOutputs: 0 }); const el = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS() } }); m.connect(el).connect(ears); /* 合言葉には、雑音を消していない音を渡す（消すと、短い言葉の頭が欠けて聞き取れなくなる） */ ears.port.onmessage = e => heard(e.data); ac = a; }
-function quiet() { if (earOn || learnId || mr?.state === 'recording') return; mic?.getTracks().forEach(t => t.stop()); mix?.close(); ac?.close(); if (ac) ses('playback'); ac = mix = vo = pol = ears = gate = setEcho = null; }
-// エコー：押している間だけ。ちょんと押すと、つけっぱなし（もう一度で止まる）
-let e0 = 0, lock = false; const echo = on => { setEcho?.(on); $('echo').classList.toggle('on', on); if (!on) lock = false; }, up = () => { if (!e0) return; const t = performance.now() - e0; e0 = 0; if (t < 250 && !lock) { lock = true; return; } echo(false); };
-$('echo').onpointerdown = e => { e.preventDefault(); $('echo').setPointerCapture(e.pointerId); e0 = performance.now(); if (!lock) echo(true); if (mr?.state !== 'recording') msg('エコーは、録画の声に付きます。録画中に押してください。'); }; $('echo').onpointerup = $('echo').onpointercancel = up; $('echo').oncontextmenu = e => e.preventDefault();
-// 目ぐるぐる：ボタンか、覚えさせた合言葉で3秒まわる
-let gt; let kind = 'b'; const eyes = k => { if (!k) av.state.eyeKind = kind = kind === 'a' ? 'b' : 'a'; av.state.puku = 0; $('puku').classList.remove('on'); av.state.guruKind = k; av.state.guru = 1; for (const n of ['guru', 'naru']) $(n).classList.toggle('on', (n === 'naru') === (k === 'naruto')); clearTimeout(gt); gt = setTimeout(() => { av.state.guru = 0; $('guru').classList.remove('on'); $('naru').classList.remove('on'); }, 3000); }, guru = () => eyes(''); $('guru').onclick = guru; $('naru').onclick = () => eyes('naruto'); let ut; $('puku').onclick = () => { av.state.guru = 0; for (const n of ['guru', 'naru']) $(n).classList.remove('on'); av.state.puku = 1; $('puku').classList.add('on'); clearTimeout(ut); ut = setTimeout(() => { av.state.puku = 0; $('puku').classList.remove('on'); }, 3000); };   // 目ぐるぐるは、押すたびに A と B を入れかえる
-// 出る人（ひとり／もうひとり／ふたり）と、話す人。声も、その人の声に変わる。もうひとりの形・絵・コードも、暗号の中に入れておく
-const WHO = { guru: 'ぐるちゃん', duo: 'ふたり' }; let kload, k2; const two = () => k2 ||= (async () => { let M; if (files) { const tx = async n => (await (await fetch(files[n])).text()).replaceAll("'../", "'" + new URL('./', location.href)), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' })), h = url(await tx('hair3d.js')); M = await import(url((await tx('main.js')).replaceAll("'./hair3d.js'", "'" + h + "'"))); } else M = await import('./chara2/main.js'); WHO.kura = M.NAME; $('talk').querySelector('[data-k=kura]').textContent = M.NAME; return M; })(); const whoUI = () => { $('who').textContent = '出る人：' + WHO[cast.mode]; $('talk').classList.toggle('open', cast.duo); for (const b of $('talk').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.k === cast.talk); b.setAttribute('aria-pressed', b.dataset.k === cast.talk); } const k = cast.talk === 'kura'; for (const n of ['guru', 'naru', 'puku']) $(n).style.display = k ? 'none' : ''; $('hold').style.display = k ? '' : 'none'; };
-const talkTo = k => { if (!cast.a[k] || k === cast.talk) return; const o = av; clearTimeout(gt); clearTimeout(ut); for (const n of ['guru', 'naru', 'puku', 'niya', 'hold']) $(n).classList.remove('on'); o.state.guru = o.state.puku = o.state.smirk = o.state.hold = o.state.step = o.state.hop = 0; if (ju) { ju = jmore = 0; $('jump').classList.remove('on'); } if (spin) { spin = more = 0; laps++; $('spin').classList.remove('on'); } if (back) { back = 0; $('turn').textContent = 'うしろを見る'; } o.state.turn = laps * 2 * Math.PI; cast.talk = k; av = cast.av; av.state.turn = av.cur.turn = laps * 2 * Math.PI; av.state.arms = {}; av.state.hands = {}; av.state.legs = {}; av.state.handMem = null; setV(Math.min(VO.length - 1, store.get(k === 'kura' ? 'voiceK' : 'voice') ?? (k === 'kura' ? VO.length - 1 : 2))); whoUI(); };
-const goWho = async m => { if (m !== 'guru' && !cast.a.kura) { say(WHO.kura + 'を準備中…'); kload ||= two().then(M => M.load('./chara2/', files)); try { cast.add('kura', await kload); say('', 1); } catch (e) { kload = null; return say((WHO.kura || 'もうひとり') + 'を出せませんでした。（' + (e.message || e.name) + '）', 6000); } } cast.mode = m; store.set('who', m); if (m !== 'duo') talkTo(m); whoUI(); fit(); };
-$('who').onclick = () => goWho({ guru: 'kura', kura: 'duo', duo: 'guru' }[cast.mode]); for (const b of $('talk').querySelectorAll('button')) b.onclick = () => talkTo(b.dataset.k); let nt; const face3 = n => { const on = n === 'hold' ? 'smirk' : 'hold'; clearTimeout(nt); $(n === 'smirk' ? 'hold' : 'niya').classList.remove('on'); av.state[on] = 0; av.state[n] = 1; $(n === 'smirk' ? 'niya' : 'hold').classList.add('on'); nt = setTimeout(() => { for (const k in cast.a) cast.a[k].av.state.smirk = cast.a[k].av.state.hold = 0; $('niya').classList.remove('on'); $('hold').classList.remove('on'); }, 3000); }; $('niya').onclick = () => face3('smirk'); $('hold').onclick = () => { if (cast.talk === 'kura') face3('hold'); };
-let note = '', learnN = 0; const say = (t, ms) => { note = t; msg(t); if (ms) setTimeout(() => { if (note === t) { note = ''; msg(''); } }, ms); };
-// 合言葉：動きごとに1つ。覚えるのは音の形の数字だけで、この端末から出ない
-const ACT = { guru: ['目ぐるぐる', guru], naru: ['🍥目', () => eyes('naruto')], puku: ['ぷくー', () => $('puku').onclick()], niya: ['ニヤリ', () => $('niya').onclick()], hold: ['笑いをこらえる', () => $('hold').onclick()], spin: ['くるっと回る', () => $('spin').onclick()], jump: ['ジャンプ', () => $('jump').onclick()] }; let words = store.get('ears') || {}, learnId = ''; { const o = store.get('ear'); if (o?.tpl && !store.get('ears')) { words.guru = { tpl: o.tpl.map(t => t.slice(0, -27)), thr: 2.4 }; store.set('ears', words); } }
+const VO = [['そのまま', 0, 1], ['ふんわり', 1.5, 1.04], ['かわいい', 4.5, 1.14], ['低い', -4, .9]];
+VO.push(['おっとり', 3, 1.08, .3, 1]);
+const vp = v => ({ semi: v[1], form: v[2], flat: v[3] || 0, warm: v[4] || 0 });
+let vi = 0, vo, pol, fi = 0, trial, mic, mr, ac, take, r0 = 0;
+const vname = () => '声：' + VO[vi][0];
+const setV = n => { vi = n; store.set(cast.talk === 'kura' ? 'voiceK' : 'voice', vi); $('voice').textContent = vname(); $('voice').classList.toggle('on', vi > 0); for (const c of [vo, trial?.c?.vo])
+    c?.port.postMessage(vp(VO[vi])); };
+const setF = n => { fi = n; store.set('fin', n); for (const c of [pol, trial?.c?.pol])
+    c?.port.postMessage({ amt: n }); };
+$('voice').onclick = () => { setV((vi + 1) % VO.length); sndUI(); };
+let out, pre, fin, mix, ears, earOn = false, setEcho;
+const store = { get(k) { try {
+        return JSON.parse(localStorage.getItem(k));
+    }
+    catch (e) { } }, set(k, v) { try {
+        localStorage.setItem(k, JSON.stringify(v));
+    }
+    catch (e) { } } };
+const micS = () => store.get('mic' + micB) ?? (micB ? -18 : -42);
+let dnw, dnst = '';
+const newAC = () => { try {
+    return new AudioContext({ sampleRate: 48000 });
+}
+catch (e) {
+    return new AudioContext();
+} };
+const loadAudio = async (a) => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?7', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
+function chain(a, m, dest) { const vo = new AudioWorkletNode(a, 'voice', { outputChannelCount: [1], processorOptions: vp(VO[vi]) }), pol = new AudioWorkletNode(a, 'polish', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amt: fi } }), bus = a.createGain(), lev = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS(), wasm: dnw } }), pre = a.createGain(), fin = new AudioWorkletNode(a, 'limit', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' }); lev.port.onmessage = e => { const d = e.data; if (d?.err) {
+    console.error('雑音消し', d.err);
+    dnst = '雑音消し：動いていません';
+}
+else if (d?.sr)
+    dnst = '雑音消し：' + (d.dn ? '動いています' : '動いていません') + '（' + d.sr / 1000 + 'kHz）';
+else
+    store.set('mic' + micB, d); if (d?.err || d?.sr)
+    $('sdn').textContent = dnst; }; m.connect(lev).connect(vo).connect(pol).connect(bus); pre.connect(fin).connect(dest); const mix = mixer(a, bus, lev, pre, bgmUrl(), bl); mix.voice(vdb, .001); return { vo, pol, bus, lev, pre, fin, mix }; }
+const ses = t => { try {
+    if (navigator.audioSession)
+        navigator.audioSession.type = t;
+}
+catch (e) { } };
+let micB = store.get('micB') ?? 1;
+const getMic = (o = { echoCancellation: !!micB, noiseSuppression: true, autoGainControl: true }) => { ses('play-and-record'); return navigator.mediaDevices.getUserMedia({ audio: o, video: false }); };
+var gate, lips = new Lips(), only = store.get('only') ? 1 : 0, gopen = true, mq = [];
+const gateGo = f => { const o = !only || gopen; if (f || gateGo.o !== o || gateGo.n !== only) {
+    gateGo.o = o;
+    gateGo.n = only;
+    gate?.port.postMessage({ on: only, open: o ? 1 : 0, lag: LAG });
+} }, holdMic = h => { holdMic.v = h ? 1 : 0; gate?.port.postMessage({ hold: holdMic.v }); }, onlyUI = () => { $('only').textContent = '自分の声だけ：' + (only ? '入' : '切'); $('only').classList.toggle('on', !!only); };
+const lipsGo = (r, t) => { if (!only)
+    return; const b = r.f.faceBlendshapes?.[0]?.categories; gopen = lips.read(b && Object.fromEntries(b.map(c => [c.categoryName, c.score])), t); gateGo(); const s = av.state; mq.push([t, s.mouth, s.pucker]); while (mq.length > 1 && mq[1][0] <= t - LAG)
+    mq.shift(); s.mouth = mq[0][1]; s.pucker = mq[0][2]; };
+$('only').onclick = () => { only = only ? 0 : 1; store.set('only', only); lips = new Lips(); mq = []; gopen = true; gateGo(true); onlyUI(); say(only ? 'カメラで、あなたの口が動いている間だけ、マイクの音が入ります。' + (src ? '' : '「カメラで動かす」を押すと効きます。') : 'まわりの声も入ります。', 7000); };
+onlyUI();
+async function sound() { if (ac)
+    return; mic = await getMic(); const a = newAC(); await a.resume(); await loadAudio(a); const m = gate = new AudioWorkletNode(a, 'mine', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' }); a.createMediaStreamSource(mic).connect(m); gateGo(true); holdMic(holdMic.v); out = a.createMediaStreamDestination(); const c = chain(a, m, out); ({ vo, pol, pre, fin, mix } = c); setEcho = makeEcho(a, pol, c.bus); ears = new AudioWorkletNode(a, 'ear', { numberOfOutputs: 0 }); const el = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS() } }); m.connect(el).connect(ears); ears.port.onmessage = e => heard(e.data); ac = a; }
+function quiet() { if (earOn || learnId || mr?.state === 'recording')
+    return; mic?.getTracks().forEach(t => t.stop()); mix?.close(); ac?.close(); if (ac)
+    ses('playback'); ac = mix = vo = pol = ears = gate = setEcho = null; }
+let e0 = 0, lock = false;
+const echo = on => { setEcho?.(on); $('echo').classList.toggle('on', on); if (!on)
+    lock = false; }, up = () => { if (!e0)
+    return; const t = performance.now() - e0; e0 = 0; if (t < 250 && !lock) {
+    lock = true;
+    return;
+} echo(false); };
+$('echo').onpointerdown = e => { e.preventDefault(); $('echo').setPointerCapture(e.pointerId); e0 = performance.now(); if (!lock)
+    echo(true); if (mr?.state !== 'recording')
+    msg('エコーは、録画の声に付きます。録画中に押してください。'); };
+$('echo').onpointerup = $('echo').onpointercancel = up;
+$('echo').oncontextmenu = e => e.preventDefault();
+let gt;
+let kind = 'b';
+const eyes = k => { if (!k)
+    av.state.eyeKind = kind = kind === 'a' ? 'b' : 'a'; av.state.puku = 0; $('puku').classList.remove('on'); av.state.guruKind = k; av.state.guru = 1; for (const n of ['guru', 'naru'])
+    $(n).classList.toggle('on', (n === 'naru') === (k === 'naruto')); clearTimeout(gt); gt = setTimeout(() => { av.state.guru = 0; $('guru').classList.remove('on'); $('naru').classList.remove('on'); }, 3000); }, guru = () => eyes('');
+$('guru').onclick = guru;
+$('naru').onclick = () => eyes('naruto');
+let ut;
+$('puku').onclick = () => { av.state.guru = 0; for (const n of ['guru', 'naru'])
+    $(n).classList.remove('on'); av.state.puku = 1; $('puku').classList.add('on'); clearTimeout(ut); ut = setTimeout(() => { av.state.puku = 0; $('puku').classList.remove('on'); }, 3000); };
+const WHO = { guru: 'ぐるちゃん', duo: 'ふたり' };
+let kload, k2;
+const two = () => k2 ||= (async () => { let M; if (files) {
+    const tx = async (n) => (await (await fetch(files[n])).text()).replaceAll("'../", "'" + new URL('./', location.href)), url = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' })), h = url(await tx('hair3d.js'));
+    M = await import(url((await tx('main.js')).replaceAll("'./hair3d.js'", "'" + h + "'")));
+}
+else
+    M = await import('./chara2/main.js'); WHO.kura = M.NAME; $('talk').querySelector('[data-k=kura]').textContent = M.NAME; return M; })();
+const whoUI = () => { $('who').textContent = '出る人：' + WHO[cast.mode]; $('talk').classList.toggle('open', cast.duo); for (const b of $('talk').querySelectorAll('button')) {
+    b.classList.toggle('on', b.dataset.k === cast.talk);
+    b.setAttribute('aria-pressed', b.dataset.k === cast.talk);
+} const k = cast.talk === 'kura'; for (const n of ['guru', 'naru', 'puku'])
+    $(n).style.display = k ? 'none' : ''; $('hold').style.display = k ? '' : 'none'; };
+const talkTo = k => { if (!cast.a[k] || k === cast.talk)
+    return; const o = av; clearTimeout(gt); clearTimeout(ut); for (const n of ['guru', 'naru', 'puku', 'niya', 'hold'])
+    $(n).classList.remove('on'); o.state.guru = o.state.puku = o.state.smirk = o.state.hold = o.state.step = o.state.hop = 0; if (ju) {
+    ju = jmore = 0;
+    $('jump').classList.remove('on');
+} if (spin) {
+    spin = more = 0;
+    laps++;
+    $('spin').classList.remove('on');
+} if (back) {
+    back = 0;
+    $('turn').textContent = 'うしろを見る';
+} o.state.turn = laps * 2 * Math.PI; cast.talk = k; av = cast.av; av.state.turn = av.cur.turn = laps * 2 * Math.PI; av.state.arms = {}; av.state.hands = {}; av.state.legs = {}; av.state.handMem = null; setV(Math.min(VO.length - 1, store.get(k === 'kura' ? 'voiceK' : 'voice') ?? (k === 'kura' ? VO.length - 1 : 2))); whoUI(); };
+const goWho = async (m) => { if (m !== 'guru' && !cast.a.kura) {
+    say(WHO.kura + 'を準備中…');
+    kload ||= two().then(M => M.load('./chara2/', files));
+    try {
+        cast.add('kura', await kload);
+        say('', 1);
+    }
+    catch (e) {
+        kload = null;
+        return say((WHO.kura || 'もうひとり') + 'を出せませんでした。（' + (e.message || e.name) + '）', 6000);
+    }
+} cast.mode = m; store.set('who', m); if (m !== 'duo')
+    talkTo(m); whoUI(); fit(); };
+$('who').onclick = () => goWho({ guru: 'kura', kura: 'duo', duo: 'guru' }[cast.mode]);
+for (const b of $('talk').querySelectorAll('button'))
+    b.onclick = () => talkTo(b.dataset.k);
+let nt;
+const face3 = n => { const on = n === 'hold' ? 'smirk' : 'hold'; clearTimeout(nt); $(n === 'smirk' ? 'hold' : 'niya').classList.remove('on'); av.state[on] = 0; av.state[n] = 1; $(n === 'smirk' ? 'niya' : 'hold').classList.add('on'); nt = setTimeout(() => { for (const k in cast.a)
+    cast.a[k].av.state.smirk = cast.a[k].av.state.hold = 0; $('niya').classList.remove('on'); $('hold').classList.remove('on'); }, 3000); };
+$('niya').onclick = () => face3('smirk');
+$('hold').onclick = () => { if (cast.talk === 'kura')
+    face3('hold'); };
+let note = '', learnN = 0;
+const say = (t, ms) => { note = t; msg(t); if (ms)
+    setTimeout(() => { if (note === t) {
+        note = '';
+        msg('');
+    } }, ms); };
+const ACT = { guru: ['目ぐるぐる', guru], naru: ['🍥目', () => eyes('naruto')], puku: ['ぷくー', () => $('puku').onclick()], niya: ['ニヤリ', () => $('niya').onclick()], hold: ['笑いをこらえる', () => $('hold').onclick()], spin: ['くるっと回る', () => $('spin').onclick()], jump: ['ジャンプ', () => $('jump').onclick()] };
+let words = store.get('ears') || {}, learnId = '';
+{
+    const o = store.get('ear');
+    if (o?.tpl && !store.get('ears')) {
+        words.guru = { tpl: o.tpl.map(t => t.slice(0, -27)), thr: 2.4 };
+        store.set('ears', words);
+    }
+}
 const wlist = skip => Object.entries(words).filter(([k]) => k !== skip && ACT[k]).map(([id, w]) => ({ id, ...w })), wsay = t => { $('wdm').textContent = t; };
-function heard(d) { const t = learnId && ACT[learnId][0]; if (d.hit) { ACT[d.hit]?.[1](); if ($('wdd').style.display === 'flex') wsay(`聞こえました：「${ACT[d.hit]?.[0]}」`); } if (d.got && learnId) wsay(`${d.got}回聞こえました。あと${3 - d.got}回、同じ言い方で言ってください。`); if (d.again) wsay('うまく聞きとれませんでした。もう一度、短く言ってください。'); if (d.mixed) wsay('1回だけ、言い方がちがいました。もう1回、同じ言い方で言ってください。'); if (d.done && learnId) { const id = learnId; learnId = ''; if (d.near) wsay(`「${ACT[d.near][0]}」の合言葉と、音が似すぎています。別の言葉で、もう一度覚えさせてください。`); else { words[id] = { tpl: d.tpl, thr: d.thr }; store.set('ears', words); wsay(`「${t}」の合言葉を覚えました。ためしに言ってみてください。`); } earOn = true; ears?.port.postMessage({ words: wlist() }); wordUI(); } }
-const wordUI = () => { const n = wlist().length; $('word').classList.toggle('on', earOn); $('word').textContent = '合言葉' + (earOn ? '：入' : ''); $('wdo').textContent = earOn ? '合言葉を聞いています（押すと止める）' : '合言葉を聞く'; $('wdo').classList.toggle('on', earOn); $('wdo').disabled = !n && !earOn; $('wdl').replaceChildren(...Object.entries(ACT).map(([id, [name]]) => { const r = document.createElement('div'), s = document.createElement('span'), m = document.createElement('small'), mk = (x, f, on) => { const b = document.createElement('button'); b.textContent = x; b.onclick = f; if (on) b.className = 'on'; b.setAttribute('aria-label', name + 'の合言葉：' + x); return b; }; r.className = 'wr'; s.textContent = name; m.textContent = learnId === id ? '聞いています…' : words[id] ? '覚えています' : 'まだありません'; s.append(m); r.append(s, learnId === id ? mk('やめる', () => learnStop(), 1) : mk(words[id] ? '覚え直す' : '覚える', () => learn(id))); if (words[id] && learnId !== id) r.append(mk('消す', () => { delete words[id]; store.set('ears', words); if (learnId) learnStop(); if (!wlist().length) earOn = false; ears?.port.postMessage({ words: wlist() }); wsay(`「${name}」の合言葉を消しました。`); quiet(); wordUI(); })); return r; })); };
+function heard(d) { const t = learnId && ACT[learnId][0]; if (d.hit) {
+    ACT[d.hit]?.[1]();
+    if ($('wdd').style.display === 'flex')
+        wsay(`聞こえました：「${ACT[d.hit]?.[0]}」`);
+} if (d.got && learnId)
+    wsay(`${d.got}回聞こえました。あと${3 - d.got}回、同じ言い方で言ってください。`); if (d.again)
+    wsay('うまく聞きとれませんでした。もう一度、短く言ってください。'); if (d.mixed)
+    wsay('1回だけ、言い方がちがいました。もう1回、同じ言い方で言ってください。'); if (d.done && learnId) {
+    const id = learnId;
+    learnId = '';
+    if (d.near)
+        wsay(`「${ACT[d.near][0]}」の合言葉と、音が似すぎています。別の言葉で、もう一度覚えさせてください。`);
+    else {
+        words[id] = { tpl: d.tpl, thr: d.thr };
+        store.set('ears', words);
+        wsay(`「${t}」の合言葉を覚えました。ためしに言ってみてください。`);
+    }
+    earOn = true;
+    ears?.port.postMessage({ words: wlist() });
+    wordUI();
+} }
+const wordUI = () => { const n = wlist().length; $('word').classList.toggle('on', earOn); $('word').textContent = '合言葉' + (earOn ? '：入' : ''); $('wdo').textContent = earOn ? '合言葉を聞いています（押すと止める）' : '合言葉を聞く'; $('wdo').classList.toggle('on', earOn); $('wdo').disabled = !n && !earOn; $('wdl').replaceChildren(...Object.entries(ACT).map(([id, [name]]) => { const r = document.createElement('div'), s = document.createElement('span'), m = document.createElement('small'), mk = (x, f, on) => { const b = document.createElement('button'); b.textContent = x; b.onclick = f; if (on)
+    b.className = 'on'; b.setAttribute('aria-label', name + 'の合言葉：' + x); return b; }; r.className = 'wr'; s.textContent = name; m.textContent = learnId === id ? '聞いています…' : words[id] ? '覚えています' : 'まだありません'; s.append(m); r.append(s, learnId === id ? mk('やめる', () => learnStop(), 1) : mk(words[id] ? '覚え直す' : '覚える', () => learn(id))); if (words[id] && learnId !== id)
+    r.append(mk('消す', () => { delete words[id]; store.set('ears', words); if (learnId)
+        learnStop(); if (!wlist().length)
+        earOn = false; ears?.port.postMessage({ words: wlist() }); wsay(`「${name}」の合言葉を消しました。`); quiet(); wordUI(); })); return r; })); };
 const noMic = e => { learnId = ''; earOn = false; quiet(); wsay('マイクを使えませんでした。ブラウザでマイクを許可してください。（' + e.name + '）'); wordUI(); };
-const learn = async id => { try { learnId = id; wordUI(); await sound(); ears.port.postMessage({ learn: id, words: wlist(id) }); wsay(`「${ACT[id][0]}」にしたい言葉を、3回言ってください。1回ごとに、少し間をあけます。`); } catch (e) { noMic(e); } }, learnStop = () => { learnId = ''; ears?.port.postMessage({ words: wlist() }); wsay(''); quiet(); wordUI(); };
-$('word').onclick = () => { wsay(''); wordUI(); $('wdd').style.display = 'flex'; }; $('wdc').onclick = () => { if (learnId) learnStop(); $('wdd').style.display = 'none'; };
-$('wdo').onclick = async () => { if (learnId) learnStop(); try { if (earOn) { earOn = false; wsay(''); quiet(); } else { await sound(); earOn = true; ears.port.postMessage({ words: wlist() }); wsay('合言葉を聞いています。とじても、聞きつづけます。'); } wordUI(); } catch (e) { noMic(e); } }; wordUI();
-// OP（オープニング）：録画の頭で、歌つきを1回流す。ED（エンディング）：録画中に押すと流れて、曲が終わると録画も止まる
-const SONG = [['なし'], ['ぐるぐる', 'op_guruguru.m4a'], ['はんぷく', 'op_hanpuku.m4a']], songUrl = n => files?.[SONG[n][1]] || './guru/' + SONG[n][1], recing = () => mr?.state === 'recording', pick = { op: Math.min(2, store.get('op') | 0), ed: Math.min(2, store.get('ed') | 0) }, NM = { op: 'オープニング', ed: 'エンディング' }; let now = '';
-const opUI = () => { for (const k of ['op', 'ed']) { const b = $(k), K = k.toUpperCase(), on = recing() && now === k; b.textContent = recing() ? K + (on ? 'を止める' : 'を流す') : K + '：' + SONG[pick[k]][0]; b.classList.toggle('on', recing() ? on : pick[k] > 0); b.style.display = recing() && (!pick[k] || k === 'op' && !on) ? 'none' : ''; } }; opUI();
-const songGo = k => { let id = 0; mix.startOp(songUrl(pick[k]), end => { clearInterval(id); if (now === k) now = ''; if (/^(オープニング|エンディング) あと/.test(note)) { note = ''; msg(''); } if (end && recing()) mr.stop(); setTimeout(opUI); }, k === 'ed'); now = k; id = setInterval(() => { const s = mix?.left(); if (!s) return clearInterval(id); if (s < 90) { note = `${NM[k]} あと${Math.ceil(s)}秒` + (k === 'ed' ? `（終わると${lv ? 'ライブ' : '録画'}も止まります）` : ''); msg(note); } }, 250); opUI(); };
-for (const k of ['op', 'ed']) $(k).onclick = () => { if (recing()) return now === k ? mix.endOp() : songGo(k); pick[k] = (pick[k] + 1) % 3; store.set(k, pick[k]); opUI(); if (pick[k]) { preview(songUrl(pick[k]), .5, 10, true); say(k === 'op' ? 'オープニングのためし聞きです。録画の頭で1回流れて、動画にだけ入ります。' : 'エンディングのためし聞きです。録画中に「EDを流す」を押すと流れて、曲が終わると録画も止まります。', 7000); } else { hush(); say('', 1); } };
-let ending = 0; const stopRec = () => { if (mr?.state !== 'recording' || ending) return; if (!mix?.on()) return mr.stop(); const m = mr; mix.fade(.6); ending = setTimeout(() => { ending = 0; m.state === 'recording' && m.stop(); }, 700); }; // BGM は、すっと消してから止める
-// BGM：ぐるぐるまわる（オルゴール）。大きさは「音の確認」のつまみで決める。録画中はスピーカーから鳴らせない（マイクがひろう）ので、先に5秒ためし録りして、声と重ねて聞きながら決める
-const bgain = v => v ? .5 * (v / 100) ** 1.5 : 0; let bv = store.get('bgmv') ?? (store.get('bgm') ? 45 : 0), bl = bgain(bv), vdb = store.get('vdb') ?? 0; const bgmUrl = () => files?.['bgm_guruguru.m4a'] || './guru/bgm_guruguru.m4a', bgmUI = () => { $('bgm').textContent = bv ? 'BGM・音：' + bv : 'BGM・音'; $('bgm').classList.toggle('on', bv > 0); }; bgmUI();
-var smsg = t => { $('sms').textContent = t; }, sndUI = () => { $('svo').replaceChildren(...VO.map(([n], k) => { const b = document.createElement('button'); b.textContent = n; if (k === vi) b.className = 'on'; b.setAttribute('aria-pressed', k === vi); b.onclick = () => { setV(k); sndUI(); }; return b; })); $('sfi').replaceChildren(...['切', 'ひかえめ', 'しっかり'].map((n, k) => { const b = document.createElement('button'); b.textContent = n; if (k === fi) b.className = 'on'; b.setAttribute('aria-pressed', k === fi); b.onclick = () => { setF(k); sndUI(); }; return b; })); $('smi').replaceChildren(...['そのまま', '通話用'].map((n, k) => { const b = document.createElement('button'); b.textContent = n; b.disabled = recing(); if (k === micB) b.className = 'on'; b.setAttribute('aria-pressed', k === micB); b.onclick = () => { micB = k; store.set('micB', k); quiet(); smsg(earOn ? '合言葉を一度オフにすると、新しいマイクに変わります。' : ''); sndUI(); }; return b; })); $('sb').value = bv; $('sbo').textContent = bv || 'なし'; $('sv').value = vdb; $('svl').textContent = (vdb > 0 ? '+' : '') + vdb; $('sgo').style.display = $('spl').style.display = $('spb').style.display = recing() ? 'none' : ''; $('spl').disabled = !trial?.buf || trial.busy; $('spl').textContent = trial?.c ? '止める' : '聞く'; $('sgo').disabled = !!trial?.busy; };
-const ptStop = () => { if (!trial) return; try { trial.src?.stop(); } catch (e) {} trial.c?.mix.close(); trial.c?.fin.disconnect(); trial.c = trial.src = null; };
-const ptPlay = async () => { const p = trial; ptStop(); if (!ac) ses('playback'); p.a?.close(); p.a = newAC(); try { await Promise.race([p.a.resume(), new Promise(r => setTimeout(r, 700))]); if (p.a.state !== 'running') { smsg('録れました。「聞く」を押してください。'); return sndUI(); } await loadAudio(p.a); if (bl) await loadBgm(bgmUrl()); if (trial !== p) return; const s = p.a.createBufferSource(); s.buffer = p.buf; s.loop = true; p.c = chain(p.a, s, p.a.destination); p.c.mix.begin(bl); keepSnd(p, p.a, p.c.fin); s.start(); p.src = s; smsg('くり返し流れます。つまみと声を、好きなところに合わせてください。録画にも同じ大きさで入ります。'); } catch (e) { smsg('音を流せませんでした。もう一度「聞く」を押してください。'); } sndUI(); };
-// 聞こえている音（声を変えて、BGMを混ぜたあと）を、はじめの1回ぶん取っておく。雑音の原因しらべ用。保存するかどうかは本人が決める
-const keepSnd = (p, a, node) => { const t = new AudioWorkletNode(a, 'tap', { numberOfOutputs: 0 }), L = [], n = Math.ceil((p.buf.duration + 1) * a.sampleRate / 1024), w0 = performance.now(); let gap = 0, last = null, t0; p.keep = t; $('sps').style.display = 'none'; t.port.onmessage = e => { const d = e.data; t0 ??= d.t; if (last != null && Math.abs(d.t - last - 1024 / a.sampleRate) > .003) gap++; last = d.t; L.push(d.d.slice(0, 1024)); if (L.length < n) return; t.port.onmessage = null; try { node.disconnect(t); } catch (e) {} if (trial !== p) return; const h = new Float32Array(L.length * 1024); L.forEach((v, i) => h.set(v, i * 1024)); const raw = p.buf.getChannelData(0), N = [{ name: 'マイク', rate: a.sampleRate, n: raw.length }, { name: '聞こえた音', rate: a.sampleRate, n: h.length, gap, late: Math.round(performance.now() - w0 - (last - t0) * 1000) }]; probe = new File([wav([raw, h], JSON.stringify({ parts: N, micB, mic: micS(), voice: vi, bgm: bv, vdb, dn: dnst, ua: navigator.userAgent }))], `音の確認_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' }); $('sps').style.display = ''; if (p.c) smsg('くり返し流れます。つまみと声を、好きなところに合わせてください。雑音が気になるときは「ファイルを保存」を押して、クロコに送ってください。'); }; node.connect(t); };
-const ptEnd = () => { ptStop(); trial?.st?.getTracks().forEach(t => t.stop()); try { trial?.a?.close(); } catch (e) {} trial = null; };
-$('bgm').onclick = () => { hush(); smsg(recing() ? '録画中は、ここからは聞こえません。つまみは、すぐ録画に効きます。' : ''); sndUI(); $('snd').style.display = 'flex'; }; $('scl').onclick = () => { ptEnd(); $('snd').style.display = 'none'; };
-$('sb').oninput = () => { bv = +$('sb').value; bl = bgain(bv); store.set('bgmv', bv); store.set('bgm', bv ? 1 : 0); bgmUI(); $('sbo').textContent = bv || 'なし'; for (const m of [recing() && mix, trial?.c?.mix]) if (m) m.level(bl); }; $('sv').oninput = () => { vdb = +$('sv').value; store.set('vdb', vdb); $('svl').textContent = (vdb > 0 ? '+' : '') + vdb; for (const m of [mix, trial?.c?.mix]) m?.voice(vdb); };
-$('spl').onclick = () => { if (trial?.c) { ptStop(); smsg(''); sndUI(); } else ptPlay(); };
-// マイクの音を、そのまま（何も直さずに）sec 秒ぶん受け取る
-const grab = (a, st, sec, tell, live = () => true) => new Promise((ok, no) => { const m = a.createMediaStreamSource(st), t = new AudioWorkletNode(a, 'tap', { numberOfOutputs: 0 }), L = [], n = Math.ceil(a.sampleRate * (sec + .3) / 1024), k = Math.round(a.sampleRate * .3 / 1024), g = setTimeout(() => { m.disconnect(); no(Error('マイクの音が来ません')); }, sec * 1000 + 7000); let gap = 0, last = null; t.port.onmessage = e => { const d = e.data; if (last != null && Math.abs(d.t - last - 1024 / a.sampleRate) > .003) gap++; last = d.t; L.push(d.d.slice(0, 1024)); tell(Math.max(0, Math.ceil((n - L.length) * 1024 / a.sampleRate))); if (L.length >= n || !live()) { clearTimeout(g); t.port.onmessage = null; m.disconnect(); const x = new Float32Array(Math.max(0, L.length - k) * 1024); L.slice(k).forEach((v, i) => x.set(v, i * 1024)); ok({ x, gap }); } }; m.connect(t); });
-const off = st => st?.getTracks().forEach(t => t.stop()), hear = () => { if (learnId) learnStop(); if (earOn) { earOn = false; wordUI(); } quiet(); };
-$('sgo').onclick = async () => { ptEnd(); hear(); const p = trial = { busy: true, a: newAC() }; sndUI(); try { await p.a.resume(); p.st = await getMic(); await loadAudio(p.a); if (trial !== p) return off(p.st); const { x } = await grab(p.a, p.st, 5, n => smsg(n ? `話してください… あと${n}秒` : ''), () => trial === p); off(p.st); if (trial !== p) return; p.buf = p.a.createBuffer(1, x.length, p.a.sampleRate); p.buf.getChannelData(0).set(x); p.busy = false; await ptPlay(); } catch (e) { if (trial === p) { ptEnd(); smsg('ためし録りできませんでした。ブラウザでマイクを許可してください。（' + (e.message || e.name) + '）'); } } sndUI(); };
-// 雑音しらべ：マイクの使い方を4通り、続けて録って、1つのファイル（WAV）にする。中身は直す前の音。送るかどうかは本人が決める（勝手には送らない）
-let probe; const TRY = [['そのまま', { echoCancellation: false, noiseSuppression: true, autoGainControl: true }, 1], ['通話用', { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, 1], ['直しなし', { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, 1], ['通話用・おまかせ', { echoCancellation: true }, 0]];
-const wav = (P, note) => { const n = P.reduce((s, p) => s + p.length, 0), t = new TextEncoder().encode(note), T = t.length + (t.length & 1), b = new ArrayBuffer(52 + n * 4 + T), v = new DataView(b), w = (o, c) => [...c].forEach((q, i) => v.setUint8(o + i, q.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, b.byteLength - 8, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 192000, true); v.setUint16(32, 4, true); v.setUint16(34, 32, true); w(36, 'note'); v.setUint32(40, t.length, true); new Uint8Array(b, 44, t.length).set(t); w(44 + T, 'data'); v.setUint32(48 + T, n * 4, true); let o = 52 + T; for (const p of P) for (const q of p) { v.setFloat32(o, q, true); o += 4; } return new Blob([b], { type: 'audio/wav' }); };
-$('spb').onclick = async () => { ptEnd(); hear(); const p = trial = { busy: true }, P = [], N = []; probe = null; $('sps').style.display = 'none'; $('spb').disabled = true; sndUI(); try { for (const [i, [name, o, fix]] of TRY.entries()) { p.a = fix ? newAC() : new AudioContext(); await p.a.resume(); p.st = await getMic(o); await loadAudio(p.a); const c = await grab(p.a, p.st, 4, n => smsg(`${i + 1}/4 ふつうに話しつづけてください… あと${n}秒`), () => trial === p), q = p.st.getAudioTracks()[0]?.getSettings?.() || {}; off(p.st); if (trial !== p) return; P.push(c.x); N.push({ name, rate: p.a.sampleRate, n: c.x.length, gap: c.gap, ec: q.echoCancellation, ns: q.noiseSuppression, agc: q.autoGainControl, sr: q.sampleRate, ch: q.channelCount, vol: q.volume }); await p.a.close(); p.a = null; }
-    probe = new File([wav(P, JSON.stringify({ parts: N, ses: navigator.audioSession?.type, ua: navigator.userAgent }))], `雑音しらべ_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' }); $('sps').style.display = ''; smsg('録れました。「ファイルを保存」を押して保存し、チャットでクロコに送ってください。'); } catch (e) { if (trial === p) smsg('録れませんでした。（' + (e.message || e.name) + '）'); } if (trial === p) { off(p.st); p.a?.close(); trial = null; ses('playback'); } $('spb').disabled = false; sndUI(); };
-$('sps').onclick = () => { if (!probe) return; if (navigator.canShare?.({ files: [probe] })) navigator.share({ files: [probe] }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(probe); a.download = probe.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
-if (store.get('voC') !== 2) { store.set('voC', 2); store.set('voice', 4); store.set('fin', 2); } setV(Math.min(VO.length - 1, store.get('voice') | 0)); setF(Math.min(2, store.get('fin') | 0)); // おっとり＋仕上げ＝本人が聞き比べで選んだ声（2026-12-29）。はじめはこれ。あとでボタンで変えたら、それを覚える
-// 録画・ライブが始まったとき、終わったときの画面
-const onair = () => { if (pick.op) songGo('op'); if (pick.ed) mix.ready(songUrl(pick.ed)); mix.begin(bl); show.wire(ac, pre, on => mix?.hold?.(on)); r0 = performance.now(); $('rec').classList.add('on'); document.body.classList.add('recing'); tabGo(-1); trayOpen(false); menu(false); opUI(); const tick = () => { if (mr.state !== 'recording') return; const s = Math.floor((performance.now() - r0) / 1000); $('rec').textContent = `${lv ? 'ライブを終わる' : '止める'} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(tick, 250); };tick(); }, offair = () => { echo(false); show.wire(null); mix?.endOp(); quiet(); document.body.classList.remove('recing'); menu(false); now = ''; opUI(); $('rec').classList.remove('on'); $('rec').textContent = '録画する'; };
-// ライブのコメント：この画面にだけ出す。読み上げは端末の声。スマホのスピーカーで聞くときは、読む間だけマイクをふさぐ（配信に二重に入らないように）
+const learn = async (id) => { try {
+    learnId = id;
+    wordUI();
+    await sound();
+    ears.port.postMessage({ learn: id, words: wlist(id) });
+    wsay(`「${ACT[id][0]}」にしたい言葉を、3回言ってください。1回ごとに、少し間をあけます。`);
+}
+catch (e) {
+    noMic(e);
+} }, learnStop = () => { learnId = ''; ears?.port.postMessage({ words: wlist() }); wsay(''); quiet(); wordUI(); };
+$('word').onclick = () => { wsay(''); wordUI(); $('wdd').style.display = 'flex'; };
+$('wdc').onclick = () => { if (learnId)
+    learnStop(); $('wdd').style.display = 'none'; };
+$('wdo').onclick = async () => { if (learnId)
+    learnStop(); try {
+    if (earOn) {
+        earOn = false;
+        wsay('');
+        quiet();
+    }
+    else {
+        await sound();
+        earOn = true;
+        ears.port.postMessage({ words: wlist() });
+        wsay('合言葉を聞いています。とじても、聞きつづけます。');
+    }
+    wordUI();
+}
+catch (e) {
+    noMic(e);
+} };
+wordUI();
+const SONG = [['なし'], ['ぐるぐる', 'op_guruguru.m4a'], ['はんぷく', 'op_hanpuku.m4a']], songUrl = n => files?.[SONG[n][1]] || './guru/' + SONG[n][1], recing = () => mr?.state === 'recording', pick = { op: Math.min(2, store.get('op') | 0), ed: Math.min(2, store.get('ed') | 0) }, NM = { op: 'オープニング', ed: 'エンディング' };
+let now = '';
+const opUI = () => { for (const k of ['op', 'ed']) {
+    const b = $(k), K = k.toUpperCase(), on = recing() && now === k;
+    b.textContent = recing() ? K + (on ? 'を止める' : 'を流す') : K + '：' + SONG[pick[k]][0];
+    b.classList.toggle('on', recing() ? on : pick[k] > 0);
+    b.style.display = recing() && (!pick[k] || k === 'op' && !on) ? 'none' : '';
+} };
+opUI();
+const songGo = k => { let id = 0; mix.startOp(songUrl(pick[k]), end => { clearInterval(id); if (now === k)
+    now = ''; if (/^(オープニング|エンディング) あと/.test(note)) {
+    note = '';
+    msg('');
+} if (end && recing())
+    mr.stop(); setTimeout(opUI); }, k === 'ed'); now = k; id = setInterval(() => { const s = mix?.left(); if (!s)
+    return clearInterval(id); if (s < 90) {
+    note = `${NM[k]} あと${Math.ceil(s)}秒` + (k === 'ed' ? `（終わると${lv ? 'ライブ' : '録画'}も止まります）` : '');
+    msg(note);
+} }, 250); opUI(); };
+for (const k of ['op', 'ed'])
+    $(k).onclick = () => { if (recing())
+        return now === k ? mix.endOp() : songGo(k); pick[k] = (pick[k] + 1) % 3; store.set(k, pick[k]); opUI(); if (pick[k]) {
+        preview(songUrl(pick[k]), .5, 10, true);
+        say(k === 'op' ? 'オープニングのためし聞きです。録画の頭で1回流れて、動画にだけ入ります。' : 'エンディングのためし聞きです。録画中に「EDを流す」を押すと流れて、曲が終わると録画も止まります。', 7000);
+    }
+    else {
+        hush();
+        say('', 1);
+    } };
+let ending = 0;
+const stopRec = () => { if (mr?.state !== 'recording' || ending)
+    return; if (!mix?.on())
+    return mr.stop(); const m = mr; mix.fade(.6); ending = setTimeout(() => { ending = 0; m.state === 'recording' && m.stop(); }, 700); };
+let ns = 0;
+const bgain = v => v ? .5 * (v / 100) ** 1.5 : 0;
+let bv = store.get('bgmv') ?? (store.get('bgm') ? 45 : 0), bl = bgain(bv), vdb = store.get('vdb') ?? 0;
+const bgmUrl = () => files?.['bgm_guruguru.m4a'] || './guru/bgm_guruguru.m4a', noSong = () => { ns = 1; bl = bv = pick.op = pick.ed = 0; $('op').style.display = $('ed').style.display = 'none'; $('sb').closest('label').style.display = 'none'; $('snd').querySelector('p').textContent = '声を5秒だけためし録りすると、聞きながら、大きさと声を決められます。'; bgmUI(); }, bgmUI = () => { if (ns)
+    return void ($('bgm').textContent = '音の確認'); $('bgm').textContent = bv ? 'BGM・音：' + bv : 'BGM・音'; $('bgm').classList.toggle('on', bv > 0); };
+bgmUI();
+var smsg = t => { $('sms').textContent = t; }, sndUI = () => { $('svo').replaceChildren(...VO.map(([n], k) => { const b = document.createElement('button'); b.textContent = n; if (k === vi)
+    b.className = 'on'; b.setAttribute('aria-pressed', k === vi); b.onclick = () => { setV(k); sndUI(); }; return b; })); $('sfi').replaceChildren(...['切', 'ひかえめ', 'しっかり'].map((n, k) => { const b = document.createElement('button'); b.textContent = n; if (k === fi)
+    b.className = 'on'; b.setAttribute('aria-pressed', k === fi); b.onclick = () => { setF(k); sndUI(); }; return b; })); $('smi').replaceChildren(...['そのまま', '通話用'].map((n, k) => { const b = document.createElement('button'); b.textContent = n; b.disabled = recing(); if (k === micB)
+    b.className = 'on'; b.setAttribute('aria-pressed', k === micB); b.onclick = () => { micB = k; store.set('micB', k); quiet(); smsg(earOn ? '合言葉を一度オフにすると、新しいマイクに変わります。' : ''); sndUI(); }; return b; })); $('sb').value = bv; $('sbo').textContent = bv || 'なし'; $('sv').value = vdb; $('svl').textContent = (vdb > 0 ? '+' : '') + vdb; $('sgo').style.display = $('spl').style.display = $('spb').style.display = recing() ? 'none' : ''; $('spl').disabled = !trial?.buf || trial.busy; $('spl').textContent = trial?.c ? '止める' : '聞く'; $('sgo').disabled = !!trial?.busy; };
+const ptStop = () => { if (!trial)
+    return; try {
+    trial.src?.stop();
+}
+catch (e) { } trial.c?.mix.close(); trial.c?.fin.disconnect(); trial.c = trial.src = null; };
+const ptPlay = async () => { const p = trial; ptStop(); if (!ac)
+    ses('playback'); p.a?.close(); p.a = newAC(); try {
+    await Promise.race([p.a.resume(), new Promise(r => setTimeout(r, 700))]);
+    if (p.a.state !== 'running') {
+        smsg('録れました。「聞く」を押してください。');
+        return sndUI();
+    }
+    await loadAudio(p.a);
+    if (bl)
+        await loadBgm(bgmUrl());
+    if (trial !== p)
+        return;
+    const s = p.a.createBufferSource();
+    s.buffer = p.buf;
+    s.loop = true;
+    p.c = chain(p.a, s, p.a.destination);
+    p.c.mix.begin(bl);
+    keepSnd(p, p.a, p.c.fin);
+    s.start();
+    p.src = s;
+    smsg('くり返し流れます。つまみと声を、好きなところに合わせてください。録画にも同じ大きさで入ります。');
+}
+catch (e) {
+    smsg('音を流せませんでした。もう一度「聞く」を押してください。');
+} sndUI(); };
+const keepSnd = (p, a, node) => { const t = new AudioWorkletNode(a, 'tap', { numberOfOutputs: 0 }), L = [], n = Math.ceil((p.buf.duration + 1) * a.sampleRate / 1024), w0 = performance.now(); let gap = 0, last = null, t0; p.keep = t; $('sps').style.display = 'none'; t.port.onmessage = e => { const d = e.data; t0 ??= d.t; if (last != null && Math.abs(d.t - last - 1024 / a.sampleRate) > .003)
+    gap++; last = d.t; L.push(d.d.slice(0, 1024)); if (L.length < n)
+    return; t.port.onmessage = null; try {
+    node.disconnect(t);
+}
+catch (e) { } if (trial !== p)
+    return; const h = new Float32Array(L.length * 1024); L.forEach((v, i) => h.set(v, i * 1024)); const raw = p.buf.getChannelData(0), N = [{ name: 'マイク', rate: a.sampleRate, n: raw.length }, { name: '聞こえた音', rate: a.sampleRate, n: h.length, gap, late: Math.round(performance.now() - w0 - (last - t0) * 1000) }]; probe = new File([wav([raw, h], JSON.stringify({ parts: N, micB, mic: micS(), voice: vi, bgm: bv, vdb, dn: dnst, ua: navigator.userAgent }))], `音の確認_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' }); $('sps').style.display = ''; if (p.c)
+    smsg('くり返し流れます。つまみと声を、好きなところに合わせてください。雑音が気になるときは「ファイルを保存」を押して、作った人に送ってください。'); }; node.connect(t); };
+const ptEnd = () => { ptStop(); trial?.st?.getTracks().forEach(t => t.stop()); try {
+    trial?.a?.close();
+}
+catch (e) { } trial = null; };
+$('bgm').onclick = () => { hush(); smsg(recing() ? '録画中は、ここからは聞こえません。つまみは、すぐ録画に効きます。' : ''); sndUI(); $('snd').style.display = 'flex'; };
+$('scl').onclick = () => { ptEnd(); $('snd').style.display = 'none'; };
+$('sb').oninput = () => { bv = +$('sb').value; bl = bgain(bv); store.set('bgmv', bv); store.set('bgm', bv ? 1 : 0); bgmUI(); $('sbo').textContent = bv || 'なし'; for (const m of [recing() && mix, trial?.c?.mix])
+    if (m)
+        m.level(bl); };
+$('sv').oninput = () => { vdb = +$('sv').value; store.set('vdb', vdb); $('svl').textContent = (vdb > 0 ? '+' : '') + vdb; for (const m of [mix, trial?.c?.mix])
+    m?.voice(vdb); };
+$('spl').onclick = () => { if (trial?.c) {
+    ptStop();
+    smsg('');
+    sndUI();
+}
+else
+    ptPlay(); };
+const grab = (a, st, sec, tell, live = () => true) => new Promise((ok, no) => { const m = a.createMediaStreamSource(st), t = new AudioWorkletNode(a, 'tap', { numberOfOutputs: 0 }), L = [], n = Math.ceil(a.sampleRate * (sec + .3) / 1024), k = Math.round(a.sampleRate * .3 / 1024), g = setTimeout(() => { m.disconnect(); no(Error('マイクの音が来ません')); }, sec * 1000 + 7000); let gap = 0, last = null; t.port.onmessage = e => { const d = e.data; if (last != null && Math.abs(d.t - last - 1024 / a.sampleRate) > .003)
+    gap++; last = d.t; L.push(d.d.slice(0, 1024)); tell(Math.max(0, Math.ceil((n - L.length) * 1024 / a.sampleRate))); if (L.length >= n || !live()) {
+    clearTimeout(g);
+    t.port.onmessage = null;
+    m.disconnect();
+    const x = new Float32Array(Math.max(0, L.length - k) * 1024);
+    L.slice(k).forEach((v, i) => x.set(v, i * 1024));
+    ok({ x, gap });
+} }; m.connect(t); });
+const off = st => st?.getTracks().forEach(t => t.stop()), hear = () => { if (learnId)
+    learnStop(); if (earOn) {
+    earOn = false;
+    wordUI();
+} quiet(); };
+$('sgo').onclick = async () => { ptEnd(); hear(); const p = trial = { busy: true, a: newAC() }; sndUI(); try {
+    await p.a.resume();
+    p.st = await getMic();
+    await loadAudio(p.a);
+    if (trial !== p)
+        return off(p.st);
+    const { x } = await grab(p.a, p.st, 5, n => smsg(n ? `話してください… あと${n}秒` : ''), () => trial === p);
+    off(p.st);
+    if (trial !== p)
+        return;
+    p.buf = p.a.createBuffer(1, x.length, p.a.sampleRate);
+    p.buf.getChannelData(0).set(x);
+    p.busy = false;
+    await ptPlay();
+}
+catch (e) {
+    if (trial === p) {
+        ptEnd();
+        smsg('ためし録りできませんでした。ブラウザでマイクを許可してください。（' + (e.message || e.name) + '）');
+    }
+} sndUI(); };
+let probe;
+const TRY = [['そのまま', { echoCancellation: false, noiseSuppression: true, autoGainControl: true }, 1], ['通話用', { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, 1], ['直しなし', { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, 1], ['通話用・おまかせ', { echoCancellation: true }, 0]];
+const wav = (P, note) => { const n = P.reduce((s, p) => s + p.length, 0), t = new TextEncoder().encode(note), T = t.length + (t.length & 1), b = new ArrayBuffer(52 + n * 4 + T), v = new DataView(b), w = (o, c) => [...c].forEach((q, i) => v.setUint8(o + i, q.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, b.byteLength - 8, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 192000, true); v.setUint16(32, 4, true); v.setUint16(34, 32, true); w(36, 'note'); v.setUint32(40, t.length, true); new Uint8Array(b, 44, t.length).set(t); w(44 + T, 'data'); v.setUint32(48 + T, n * 4, true); let o = 52 + T; for (const p of P)
+    for (const q of p) {
+        v.setFloat32(o, q, true);
+        o += 4;
+    } return new Blob([b], { type: 'audio/wav' }); };
+$('spb').onclick = async () => {
+    ptEnd();
+    hear();
+    const p = trial = { busy: true }, P = [], N = [];
+    probe = null;
+    $('sps').style.display = 'none';
+    $('spb').disabled = true;
+    sndUI();
+    try {
+        for (const [i, [name, o, fix]] of TRY.entries()) {
+            p.a = fix ? newAC() : new AudioContext();
+            await p.a.resume();
+            p.st = await getMic(o);
+            await loadAudio(p.a);
+            const c = await grab(p.a, p.st, 4, n => smsg(`${i + 1}/4 ふつうに話しつづけてください… あと${n}秒`), () => trial === p), q = p.st.getAudioTracks()[0]?.getSettings?.() || {};
+            off(p.st);
+            if (trial !== p)
+                return;
+            P.push(c.x);
+            N.push({ name, rate: p.a.sampleRate, n: c.x.length, gap: c.gap, ec: q.echoCancellation, ns: q.noiseSuppression, agc: q.autoGainControl, sr: q.sampleRate, ch: q.channelCount, vol: q.volume });
+            await p.a.close();
+            p.a = null;
+        }
+        probe = new File([wav(P, JSON.stringify({ parts: N, ses: navigator.audioSession?.type, ua: navigator.userAgent }))], `雑音しらべ_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' });
+        $('sps').style.display = '';
+        smsg('録れました。「ファイルを保存」を押して保存し、チャットで作った人に送ってください。');
+    }
+    catch (e) {
+        if (trial === p)
+            smsg('録れませんでした。（' + (e.message || e.name) + '）');
+    }
+    if (trial === p) {
+        off(p.st);
+        p.a?.close();
+        trial = null;
+        ses('playback');
+    }
+    $('spb').disabled = false;
+    sndUI();
+};
+$('sps').onclick = () => { if (!probe)
+    return; if (navigator.canShare?.({ files: [probe] }))
+    navigator.share({ files: [probe] }).catch(() => { });
+else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(probe);
+    a.download = probe.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+} };
+if (store.get('voC') !== 2) {
+    store.set('voC', 2);
+    store.set('voice', 4);
+    store.set('fin', 2);
+}
+setV(Math.min(VO.length - 1, store.get('voice') | 0));
+setF(Math.min(2, store.get('fin') | 0));
+const onair = () => { if (pick.op)
+    songGo('op'); if (pick.ed)
+    mix.ready(songUrl(pick.ed)); mix.begin(bl); show.wire(ac, pre, on => mix?.hold?.(on)); r0 = performance.now(); $('rec').classList.add('on'); document.body.classList.add('recing'); tabGo(-1); trayOpen(false); menu(false); opUI(); const tick = () => { if (mr.state !== 'recording')
+    return; const s = Math.floor((performance.now() - r0) / 1000); $('rec').textContent = `${lv ? 'ライブを終わる' : '止める'} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(tick, 250); }; tick(); }, offair = () => { echo(false); show.wire(null); mix?.endOp(); quiet(); document.body.classList.remove('recing'); menu(false); now = ''; opUI(); $('rec').classList.remove('on'); $('rec').textContent = '録画する'; };
 const CO = Object.assign({ mode: 0, name: 1, rate: 1, ear: 0, key: '', url: '', chan: '' }, store.get('cm')), coSave = () => store.set('cm', CO), cmsay = (t, ok) => { $('cme').textContent = t; $('cme').classList.toggle('ok', !!ok); };
-const chime = () => { const a = ac || (chime.a ||= newAC()); a.resume?.(); const t = a.currentTime + .02; for (const [f, d] of [[880, 0], [1318.5, .11]]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .015); g.gain.exponentialRampToValueAtTime(.001, t + d + .3); o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .32); } };
-const reader = new Reader({ chime, opt: () => CO, hold: h => holdMic(h && !CO.ear) }); let fresh = 0, cstat = '';
-// 1日に使える回数（1万）を、日本時間ではなくアメリカ西海岸の日付で数える。残りが減ったら、見に行く間をあける
-const quo = n => { const d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }), q = store.get('cmq'), v = q?.d === d ? q : { d, n: 0 }; if (n) { v.n += n; store.set('cmq', v); } return v.n; };
-const cmPos = () => { const y = $('bar').getBoundingClientRect().top; $('cm').style.bottom = Math.round(innerHeight - y + 8) + 'px'; $('cm').style.setProperty('--h', Math.round(Math.max(64, y - 62 - innerHeight * .56)) + 'px'); /* 顔より下におさめる */ }; new ResizeObserver(cmPos).observe($('bar')); addEventListener('resize', cmPos);
+const chime = () => { const a = ac || (chime.a ||= newAC()); a.resume?.(); const t = a.currentTime + .02; for (const [f, d] of [[880, 0], [1318.5, .11]]) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, t + d);
+    g.gain.linearRampToValueAtTime(.22, t + d + .015);
+    g.gain.exponentialRampToValueAtTime(.001, t + d + .3);
+    o.connect(g).connect(a.destination);
+    o.start(t + d);
+    o.stop(t + d + .32);
+} };
+const reader = new Reader({ chime, opt: () => CO, hold: h => holdMic(h && !CO.ear) });
+let fresh = 0, cstat = '';
+const quo = n => { const d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }), q = store.get('cmq'), v = q?.d === d ? q : { d, n: 0 }; if (n) {
+    v.n += n;
+    store.set('cmq', v);
+} return v.n; };
+const cmPos = () => { const y = $('bar').getBoundingClientRect().top; $('cm').style.bottom = Math.round(innerHeight - y + 8) + 'px'; $('cm').style.setProperty('--h', Math.round(Math.max(64, y - 62 - innerHeight * .56)) + 'px'); };
+new ResizeObserver(cmPos).observe($('bar'));
+addEventListener('resize', cmPos);
 const cmUI = () => { $('cmn').textContent = 'コメント' + (fresh ? ` ＋${fresh}` : ''); $('cmn').classList.toggle('new', fresh > 0); $('cmn').setAttribute('aria-expanded', !$('cm').classList.contains('min')); $('cmr').textContent = ['読み上げ：入', '音で知らせる', '知らせ：切'][CO.mode]; $('cmr').classList.toggle('on', CO.mode < 2); };
-const chat = new Chat({ used: quo, onfound: f => { CO.chan = f.chan; CO.url = f.id; coSave(); }, ondel: (id, ch) => { for (const d of [...$('cml').children]) if (id && d.dataset.id === id || ch && d.dataset.ch === ch) d.remove(); },
-  onstate: (t, k) => { cstat = t; $('cms').textContent = k === 'ok' ? '' : t; cmsay(t, k === 'ok'); $('cgo').textContent = chat.on ? 'コメントを止める' : 'コメントをつなぐ'; if (k === 'lost' && lv && CO.mode === 0) reader.say('コメントが途切れています。'); if (k === 'ok') cmOpen(); liveUI(); },
-  onmsg: (L, first) => { const b = $('cml'), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; for (const m of L) { const d = document.createElement('div'), n = document.createElement('small'); d.dataset.id = m.id; d.dataset.ch = m.ch || ''; d.className = m.gift ? 'gift' : m.own ? 'own' : m.sys ? 'sys' : ''; n.textContent = m.name + (m.gift ? '　' + m.gift : ''); d.append(n, document.createTextNode(m.gift ? m.gtext || m.text : m.text)); b.append(d); } while (b.children.length > 120) b.firstChild.remove(); if (end || first) b.scrollTop = b.scrollHeight; const N = L.filter(m => !m.own && (!first || Date.now() - m.at < 20000)); if ($('cm').classList.contains('min') || !end && !first) fresh += N.length; cmUI(); if (N.length) reader.add(N); } });
-const cmOpen = () => { $('cm').classList.add('open'); cmPos(); cmUI(); }, cmGo = () => { if (!CO.key || !CO.url && !CO.chan) return false; cmOpen(); chat.start({ key: CO.key, id: videoId(CO.url), chan: CO.chan, gap: () => { const n = quo(0); return n > 9000 ? 20000 : n > 7000 ? 10000 : 5000; } }); return true; };
-$('cml').onscroll = () => { const b = $('cml'); if (fresh && b.scrollHeight - b.scrollTop - b.clientHeight < 40) { fresh = 0; cmUI(); } };
-$('cmn').onclick = () => { const c = $('cm').classList; if (c.contains('min')) c.remove('min'); else if (c.contains('big')) { c.remove('big'); c.add('min'); } else c.add('big'); if (!c.contains('min')) { $('cml').scrollTop = $('cml').scrollHeight; fresh = 0; } cmUI(); };   // 押すたびに、大きく → しまう → ふつう
-$('cmr').onclick = () => { reader.unlock(); CO.mode = (CO.mode + 1) % 3; coSave(); if (CO.mode) reader.clear(); if (CO.mode === 1) chime(); cmUI(); cmdUI(); };
-const cmdUI = () => { const row = (el, names, v, f) => $(el).replaceChildren(...names.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.className = i === v ? 'on' : ''; b.setAttribute('aria-pressed', i === v); b.onclick = () => { f(i); coSave(); cmdUI(); cmUI(); }; return b; })); row('cmm', ['声で読み上げる', '音だけ', '知らせない'], CO.mode, i => { CO.mode = i; if (i) reader.clear(); }); row('cmp', ['スマホのスピーカー', 'イヤホン'], CO.ear, i => { CO.ear = i; holdMic(0); }); $('cmpn').textContent = CO.ear ? '読んでいる間も、あなたの声は配信に入ります。読み上げの声は、見ている人には聞こえません。' : '読んでいる間だけ、マイクを止めます（その間、あなたの声は配信に入りません）。読み上げの声は、見ている人には聞こえません。'; row('cmw', ['名前も読む', 'コメントだけ読む'], CO.name ? 0 : 1, i => { CO.name = i ? 0 : 1; }); $('cmv').value = CO.rate; $('cmvo').textContent = CO.rate; $('cgo').textContent = chat.on ? 'コメントを止める' : 'コメントをつなぐ'; };
+const chat = new Chat({ used: quo, onfound: f => { CO.chan = f.chan; CO.url = f.id; coSave(); }, ondel: (id, ch) => { for (const d of [...$('cml').children])
+        if (id && d.dataset.id === id || ch && d.dataset.ch === ch)
+            d.remove(); },
+    onstate: (t, k) => { cstat = t; $('cms').textContent = k === 'ok' ? '' : t; cmsay(t, k === 'ok'); $('cgo').textContent = chat.on ? 'コメントを止める' : 'コメントをつなぐ'; if (k === 'lost' && lv && CO.mode === 0)
+        reader.say('コメントが途切れています。'); if (k === 'ok')
+        cmOpen(); liveUI(); },
+    onmsg: (L, first) => { const b = $('cml'), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; for (const m of L) {
+        const d = document.createElement('div'), n = document.createElement('small');
+        d.dataset.id = m.id;
+        d.dataset.ch = m.ch || '';
+        d.className = m.gift ? 'gift' : m.own ? 'own' : m.sys ? 'sys' : '';
+        n.textContent = m.name + (m.gift ? '　' + m.gift : '');
+        d.append(n, document.createTextNode(m.gift ? m.gtext || m.text : m.text));
+        b.append(d);
+    } while (b.children.length > 120)
+        b.firstChild.remove(); if (end || first)
+        b.scrollTop = b.scrollHeight; const N = L.filter(m => !m.own && (!first || Date.now() - m.at < 20000)); if ($('cm').classList.contains('min') || !end && !first)
+        fresh += N.length; cmUI(); if (N.length)
+        reader.add(N); } });
+const cmOpen = () => { $('cm').classList.add('open'); cmPos(); cmUI(); }, cmGo = () => { if (!CO.key || !CO.url && !CO.chan)
+    return false; cmOpen(); chat.start({ key: CO.key, id: videoId(CO.url), chan: CO.chan, gap: () => { const n = quo(0); return n > 9000 ? 20000 : n > 7000 ? 10000 : 5000; } }); return true; };
+$('cml').onscroll = () => { const b = $('cml'); if (fresh && b.scrollHeight - b.scrollTop - b.clientHeight < 40) {
+    fresh = 0;
+    cmUI();
+} };
+$('cmn').onclick = () => { const c = $('cm').classList; if (c.contains('min'))
+    c.remove('min');
+else if (c.contains('big')) {
+    c.remove('big');
+    c.add('min');
+}
+else
+    c.add('big'); if (!c.contains('min')) {
+    $('cml').scrollTop = $('cml').scrollHeight;
+    fresh = 0;
+} cmUI(); };
+$('cmr').onclick = () => { reader.unlock(); CO.mode = (CO.mode + 1) % 3; coSave(); if (CO.mode)
+    reader.clear(); if (CO.mode === 1)
+    chime(); cmUI(); cmdUI(); };
+const cmdUI = () => { const row = (el, names, v, f) => $(el).replaceChildren(...names.map((n, i) => { const b = document.createElement('button'); b.textContent = n; b.className = i === v ? 'on' : ''; b.setAttribute('aria-pressed', i === v); b.onclick = () => { f(i); coSave(); cmdUI(); cmUI(); }; return b; })); row('cmm', ['声で読み上げる', '音だけ', '知らせない'], CO.mode, i => { CO.mode = i; if (i)
+    reader.clear(); }); row('cmp', ['スマホのスピーカー', 'イヤホン'], CO.ear, i => { CO.ear = i; holdMic(0); }); $('cmpn').textContent = CO.ear ? '読んでいる間も、あなたの声は配信に入ります。読み上げの声は、見ている人には聞こえません。' : '読んでいる間だけ、マイクを止めます（その間、あなたの声は配信に入りません）。読み上げの声は、見ている人には聞こえません。'; row('cmw', ['名前も読む', 'コメントだけ読む'], CO.name ? 0 : 1, i => { CO.name = i ? 0 : 1; }); $('cmv').value = CO.rate; $('cmvo').textContent = CO.rate; $('cgo').textContent = chat.on ? 'コメントを止める' : 'コメントをつなぐ'; };
 const cmdOpen = () => { $('cmu').value = CO.url ? (CO.url.length === 11 ? 'https://youtube.com/live/' + CO.url : CO.url) : ''; $('cmk').value = CO.key; cmsay(cstat, chat.on); cmdUI(); $('cmd').style.display = 'flex'; };
-const cmRead = () => { const u = $('cmu').value.trim(), k = $('cmk').value.trim(); if (readUrl(u)) { $('cmu').value = ''; cmsay('それは配信用の URL（人に見せてはいけないほう）です。ここには、見る人に渡すほうの URL を貼ってください。'); return false; } if (u && !videoId(u)) { cmsay('ライブの URL が違うようです。https://youtube.com/live/… の形の物を貼ってください。'); return false; } if (!k) { cmsay('かぎ（API キー）を貼ってください。'); return false; } if (!u && !CO.chan) { cmsay('ライブの URL を貼ってください。'); return false; } CO.url = videoId(u); CO.key = k; coSave(); return true; };
-$('cmo').onclick = cmdOpen; $('cmx').onclick = () => { $('cmd').style.display = 'none'; }; $('cmv').oninput = () => { CO.rate = +$('cmv').value; coSave(); cmdUI(); };
-$('cgo').onclick = () => { reader.unlock(); if (chat.on) { chat.stop(); reader.clear(); cstat = ''; $('cms').textContent = ''; $('cm').classList.remove('open'); cmsay('止めました。'); cmdUI(); return; } if (cmRead()) { cmGo(); cmdUI(); } };
+const cmRead = () => { const u = $('cmu').value.trim(), k = $('cmk').value.trim(); if (readUrl(u)) {
+    $('cmu').value = '';
+    cmsay('それは配信用の URL（人に見せてはいけないほう）です。ここには、見る人に渡すほうの URL を貼ってください。');
+    return false;
+} if (u && !videoId(u)) {
+    cmsay('ライブの URL が違うようです。https://youtube.com/live/… の形の物を貼ってください。');
+    return false;
+} if (!k) {
+    cmsay('かぎ（API キー）を貼ってください。');
+    return false;
+} if (!u && !CO.chan) {
+    cmsay('ライブの URL を貼ってください。');
+    return false;
+} CO.url = videoId(u); CO.key = k; coSave(); return true; };
+$('cmo').onclick = cmdOpen;
+$('cmx').onclick = () => { $('cmd').style.display = 'none'; };
+$('cmv').oninput = () => { CO.rate = +$('cmv').value; coSave(); cmdUI(); };
+$('cgo').onclick = () => { reader.unlock(); if (chat.on) {
+    chat.stop();
+    reader.clear();
+    cstat = '';
+    $('cms').textContent = '';
+    $('cm').classList.remove('open');
+    cmsay('止めました。');
+    cmdUI();
+    return;
+} if (cmRead()) {
+    cmGo();
+    cmdUI();
+} };
 $('cfo').onclick = () => { chat.stop(); CO.key = CO.url = CO.chan = ''; coSave(); $('cmu').value = $('cmk').value = ''; $('cm').classList.remove('open'); cmsay('消しました。'); cmdUI(); };
-$('cmt').onclick = () => { reader.un = 1; if (CO.mode === 2) return cmsay('「声で読み上げる」か「音だけ」を選んでください。'); if (CO.mode === 0 && !reader.ok) cmsay('このブラウザは声の読み上げができないので、音で知らせます。'); reader.last = ''; reader.add([{ name: 'ためし', text: 'こんにちは。コメントは、こんなふうに読み上げます。' }]); }; cmUI();
-// YouTubeライブ：このページから YouTube の受け口（HLS）へ直接送る。mr に入れておくと、OP・ED・声・BGM が録画と同じように動く
-var lv = null, sure = 0; $('yt').onclick = async () => { if (recing()) return; const no = await canLive(); $('lvu').value = store.get('yt') || ''; $('lerr').textContent = no ? `この端末のブラウザは、${no}をライブ用に作る部品がありません。iPhone は iOS 26 以上の Safari、Mac は Chrome で開いてください。` : ''; $('lgo').disabled = !!no; urlUI(!readUrl($('lvu').value)); liveUI(); $('lvd').style.display = 'flex'; };
-const urlUI = open => { $('lvn').style.display = open ? '' : 'none'; $('lch').style.display = open ? 'none' : ''; }; $('lch').onclick = () => urlUI(true);
-function liveUI() { const row = (t, ok, f, n) => { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = (ok ? '✓ ' : '') + t; if (!ok) s.className = 'ng'; d.append(s); if (f) { const b = document.createElement('button'); b.textContent = n; b.onclick = f; d.append(b); } return d; };
-  $('lst').replaceChildren(row(src ? 'カメラ：動いています' : 'カメラ：まだ動いていません', !!src, src ? 0 : async () => { await $('cam').onclick(); liveUI(); }, 'カメラを動かす'), row('声：' + VO[vi][0] + '／BGM：' + (bv || 'なし'), true, () => { $('lcl').onclick(); $('bgm').onclick(); }, '変える'), row('コメント：' + (chat.on ? 'つないでいます' : CO.key ? '始めると、つなぎます' : 'まだ使っていません'), true, () => { $('lcl').onclick(); cmdOpen(); }, '設定'), row(readUrl($('lvu').value) ? 'つなぐ先：覚えています' : 'つなぐ先：下に URL を貼ってください', !!readUrl($('lvu').value))); } $('lvu').addEventListener('input', liveUI);
-$('lcl').onclick = () => { $('lvd').style.display = 'none'; $('lvu').value = ''; }; $('lrm').onclick = () => { try { localStorage.removeItem('yt'); } catch (e) {} $('lvu').value = ''; $('lerr').textContent = '消しました。'; };
-$('lgo').onclick = async () => { const u = readUrl($('lvu').value); if (!u) { $('lerr').textContent = /^rtmp/i.test($('lvu').value.trim()) ? 'これは別の方式（RTMP）の URL です。YouTube Studio で、ストリームキーの方式を「HLS」にしたものを貼ってください。' : 'URL が違うようです。https://a.upload.youtube.com/ で始まる「ストリーム URL」を、そのまま貼ってください。'; return; }
-  reader.unlock(); $('lgo').disabled = true; hush(); try { if (bl) await loadBgm(bgmUrl()); for (const k of ['op', 'ed']) if (pick[k]) await loadBgm(songUrl(pick[k])); await sound(); const no = await canLive(ac.sampleRate); if (no) throw Error('この端末では、' + no + 'をライブ用に作れません');
-    const nm = `${NAME()}_ライブ_${new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace(/[-:T]/g, '')}`; let kp = null; if (await tape.room() < 2e9) say('⚠️ この端末の空きが少ないので、ライブの録画は途中までしか残せないかもしれません。', 9000);
-    lv = await live($('c'), ac, fin, u, S => { if (lv !== S) return; const weak = S.wait > 2 || S.bad > 1; $('lvs').classList.toggle('weak', weak); $('lvs').textContent = weak ? '電波が弱いです' : `ライブ送信中 1秒${S.fps}コマ` + (S.krr || kp?.bad ? '・⚠️録画なし' : kp ? '・録画中' : ''); }, (w, h, v, a, z, d) => { kp ||= new Keep(w, h, ac.sampleRate, k => tape.file(`${nm}${k > 1 ? '_' + k : ''}.mp4`, 'video/mp4')); kp.add(v, a, z, d); });
-    lv.onstop = () => { const S = lv; lv = null; if (S.err && CO.mode === 0 && CO.key) reader.say('ライブが止まりました。画面を見てください。'); offair(); $('lvs').style.display = 'none'; say(S.err ? 'ライブが止まりました。（' + S.err + '）' : 'ライブの送信を終わりました。YouTube Studio でも「ライブ配信を終了」を押してください。', 12000); kp?.end().then(async L => { const g = L.filter(x => x.ok).pop(); await oldUI(); if (!g) return say('⚠️ ライブの録画を、この端末に残せませんでした。YouTube のアーカイブを確かめてください。', 15000); const t = (await tape.list()).find(t => t.id === g.id); if (!t) return; showTake(await tape.load(t), t.id); $('tms').textContent = (L.length > 1 ? `ライブの録画は ${L.length} 本に分かれています（30分ごと）。「もう1本前」で出せます。` : '') + 'YouTube Studio で「ライブ配信を終了」を押すのも忘れずに。' + KEPT; oldUI(); }); };
-    store.set('yt', $('lvu').value.trim()); $('lcl').onclick(); mr = lv; mr.start(); onair(); if (!chat.on) cmGo(); $('lvs').textContent = 'ライブ送信中'; $('lvs').style.display = 'block'; if (!src) say('カメラがまだ動いていません。いまは、' + NAME() + 'がひとりで動いています。', 8000); }
-  catch (e) { lv = null; quiet(); $('lerr').textContent = '始められませんでした。（' + (e.message || e.name) + '）'; } $('lgo').disabled = false; };
-document.addEventListener('visibilitychange', () => { if (lv && document.visibilityState === 'visible') ac?.resume(); });
-// 写真・動画：選んだ物は、まず自分の手もとにだけ出る。押した物だけが映る（録画・ライブ・出力の窓、どれも同じ）
-var trayUI = () => { const t = $('tray'); if (!t) return; if (document.body.classList.contains('shown') !== !!show.on) { const m = $('cm').classList; /* 写真を見せている間は、キャラが下がるので、コメントはしまう（数と読み上げは続く） */ if (show.on) { trayUI.m = !m.contains('min'); m.remove('big'); m.add('min'); } else if (trayUI.m) m.remove('min'); if (!show.on) { fresh = 0; $('cml').scrollTop = $('cml').scrollHeight; } cmUI(); } document.body.classList.toggle('shown', !!show.on); $('pout').textContent = show.now?.live ? '画面をしまう' : show.now?.video ? '動画をしまう' : '写真をしまう'; const mk = (x, f, c) => { const b = document.createElement('button'); b.textContent = x; b.onclick = f; if (c) b.className = c; return b; }, L = [mk('＋ 選ぶ', () => $('pf').click()), mk('＋ 画面', () => addScreen())]; if (!show.items.length) { const n = document.createElement('div'); n.className = 'n'; n.textContent = 'ここに出る小さい絵は、自分にだけ見えます。押した物だけが映ります。'; L.push(n); }
-  show.items.forEach((it, i) => { const b = mk('', () => { show.toggle(it); if (show.on && it.live) say('いま、この画面が映っています。かくすときは「しまう」。', 5000); if (show.on && recing()) menu(false); if (show.on && it.video && recing() && show.sound) say('動画の音は、見ている人にだけ聞こえます。', 4000); }, 't' + (show.on && show.now === it ? ' on' : '')); b.setAttribute('aria-label', `${i + 1}番の${it.live ? '画面' : it.video ? '動画' : '写真'}を${show.on && show.now === it ? 'しまう' : '見せる'}`); if (it.live) { const s = document.createElement('span'); s.textContent = '画面'; b.append(it.mini, s); } else b.style.backgroundImage = `url(${it.pv ||= it.thumb.toDataURL('image/jpeg', .8)})`; if (it.video) { const s = document.createElement('span'); s.textContent = '▶ ' + (it.sec < 3600 ? `${Math.floor(it.sec / 60)}:${String(Math.floor(it.sec % 60)).padStart(2, '0')}` : ''); b.append(s); } L.push(b); });
-  if (show.items.length) { if (show.on) L.splice(2, 0, mk('しまう', () => show.hide())); L.push(mk('置き方：' + LAY[show.lay].name, () => { show.lay = show.lay === 'a' ? 'b' : 'a'; store.set('lay', show.lay); trayUI(); fit(); })); if (show.items.some(i => i.video)) L.push(mk('動画の音：' + (show.sound ? '入' : '切'), () => { show.setSound(!show.sound); trayUI(); })); L.push(mk('全部はずす', () => show.clear())); } const x = t.scrollLeft; t.replaceChildren(...L); t.scrollLeft = x; $('pic').classList.toggle('on', !!show.on); };
-const addScreen = async () => { if (!Show.canScreen) return say('iPhone のブラウザは、ページから画面を写せません。画面収録した動画を「＋ 選ぶ」で見せるか、Mac の Chrome で使ってください。', 11000); say('見せたい「ウィンドウ」を1つ選んでください。画面全体を選ぶと、通知なども映ります。', 15000); try { const it = await show.screen(); if (show.items.filter(i => i.live).length && !show.on) show.lay = 'b'; trayUI(); say('まだ映っていません。小さい絵を見て、パスワードや名前が見えていないか確かめてから、押してください。', 10000); return it; } catch (e) { say(e.name === 'NotAllowedError' ? '画面は選ばれませんでした。Mac で選べないときは、システム設定 →「プライバシーとセキュリティ」→「画面収録」で Chrome を許可してください。' : '画面を使えませんでした。（' + (e.message || e.name) + '）', 9000); } }; show.lost = was => say(was ? '画面の共有が終わりました。' : '選んだ画面が閉じられました。', 5000); if (Show.canScreen) $('pic').textContent = '写真・動画・画面';
-function trayOpen(on) { $('tray').classList.toggle('open', on); document.body.classList.toggle('share', on); } $('pout').onclick = () => { show.hide(); trayUI(); }; $('pic').onclick = () => { trayOpen(!$('tray').classList.contains('open')); trayUI(); }; $('pf').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; trayOpen(true); say('読みこみ中…'); const bad = await show.add(f); say(bad.length ? `${bad.length}つは開けませんでした。（${bad.slice(0, 2).join('、')}）` : '小さい絵を押すと映ります。もう一度押すと、しまいます。', 6000); }; show.lay = store.get('lay') === 'b' ? 'b' : 'a';
-// 出力の窓（Mac）：ぐるちゃんだけが映る別の窓。OBS で、この窓を取りこむ
-let pw; $('pop').onclick = () => { if (pw && !pw.closed) return pw.focus(); pw = open('', 'guru', 'popup,width=960,height=540'); if (!pw) return say('窓が開けませんでした。ブラウザのポップアップを許可してください。', 6000); const d = pw.document; d.title = NAME() + '（出力）'; d.body.style.cssText = 'margin:0;background:#000;overflow:hidden'; const v = d.createElement('video'); v.muted = v.autoplay = v.playsInline = true; v.style.cssText = 'width:100vw;height:100vh;object-fit:cover;display:block'; v.srcObject = $('c').captureStream(30); d.body.replaceChildren(v); v.play().catch(() => {}); say('この窓を OBS で取りこみます。元の画面は、かくさずに横に並べておいてください。', 9000); };
-$('rec').onclick = async () => { if (mr?.state === 'recording') { if (lv && !sure) { sure = setTimeout(() => sure = 0, 4000); return say('もう一度押すと、ライブを終わります。', 4000); } clearTimeout(sure); sure = 0; return stopRec(); } $('rec').disabled = true; hush();
-  try { if (bl) await loadBgm(bgmUrl()); for (const k of ['op', 'ed']) if (pick[k]) await loadBgm(songUrl(pick[k])); await sound(); const st = $('c').captureStream(30); st.addTrack(out.stream.getAudioTracks()[0].clone()); const type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)), buf = [], nm = `${NAME()}_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.${type.includes('mp4') ? 'mp4' : 'webm'}`, tp = tape.start(nm, type.split(';')[0]); tape.room().then(b => { if (b < 1e9) say('⚠️ この端末に録画を残せる場所が、もう少しです。撮り終わったら、いらない録画を消してください。', 9000); }); mr = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3, videoKeyFrameIntervalDuration: 2000 /* 区切りがないと、撮っている途中の分が出てこない */ }); mr.ondataavailable = e => { if (e.data.size) { buf.push(e.data); tp.add(e.data); } };
-    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); offair(); showTake(new File(buf, nm, { type: type.split(';')[0] }), tp.id); $('tms').textContent = '端末の中に残しています…'; tp.end().then(ok => { if (takeId === tp.id) $('tms').textContent = ok ? KEPT : '⚠️ この録画は、端末の中に残せませんでした。とじる前に、かならず保存してください。'; oldUI(); }); };
-    mr.start(1000); onair(); }
-  catch (e) { quiet(); msg('録画できませんでした。ブラウザでマイクを許可してください。（' + e.name + '）'); } $('rec').disabled = false; };
-// 撮り終わった動画の画面。動画は端末の中にも残るので、とじても、ページが読み込み直されても「前の録画」から出せる
-var takeId = 0, delSure = 0; const KEPT = 'この録画は、この端末の中にも残しています。とじても、あとから出せます。大事なものは、早めに保存してください。';
-function showTake(f, id) { take = f; takeId = id; if ($('tv').src) URL.revokeObjectURL($('tv').src); $('tv').src = $('get').href = URL.createObjectURL(f); $('get').download = f.name; $('share').style.display = navigator.canShare?.({ files: [f] }) ? '' : 'none'; $('del').textContent = 'この録画を消す'; $('tms').textContent = ''; $('take').style.display = 'flex'; }
-async function oldUI() { const L = await tape.list(), un = L.filter(t => !t.saved).length; $('old').style.display = L.length ? '' : 'none'; $('old').classList.toggle('on', !!un); if (un) $('main').append($('old')); else $('g3').prepend($('old')); $('old').textContent = un ? '保存していない録画' + (un > 1 ? `（${un}本）` : '') : '前の録画'; $('prev').style.display = L.some(t => t.id < takeId) ? '' : 'none'; return L; }
-const openOld = async before => { const t = (await tape.list()).find(t => !before || t.id < before); if (!t) return; say('録画を開いています…'); try { const f = await tape.load(t); say(''); showTake(f, t.id); $('tms').textContent = new Date(t.at).toLocaleString('ja-JP') + ' に撮った録画です。'; oldUI(); } catch (e) { say('録画を開けませんでした。（' + (e.message || e.name) + '）', 8000); } };
-const okTake = () => tape.saved(takeId).then(oldUI, () => {});
-$('old').onclick = () => recing() || openOld(); $('prev').onclick = () => openOld(takeId); $('get').addEventListener('click', okTake);
-$('share').onclick = () => navigator.share({ files: [take] }).then(() => { okTake(); $('tms').textContent = '送りました。写真アプリなどに入ったか、とじる前に見てください。'; }, e => { if (e.name !== 'AbortError') $('tms').textContent = '送れませんでした。「ファイルに保存」をためしてください。'; });
-$('del').onclick = async () => { if (!delSure) { $('del').textContent = 'もう一度押すと消えます（もどせません）'; delSure = setTimeout(() => { delSure = 0; $('del').textContent = 'この録画を消す'; }, 4000); return; } clearTimeout(delSure); delSure = 0; await tape.drop(takeId).catch(() => {}); $('again').onclick(); oldUI(); };
+$('cmt').onclick = () => { reader.un = 1; if (CO.mode === 2)
+    return cmsay('「声で読み上げる」か「音だけ」を選んでください。'); if (CO.mode === 0 && !reader.ok)
+    cmsay('このブラウザは声の読み上げができないので、音で知らせます。'); reader.last = ''; reader.add([{ name: 'ためし', text: 'こんにちは。コメントは、こんなふうに読み上げます。' }]); };
+cmUI();
+var lv = null, sure = 0;
+$('yt').onclick = async () => { if (recing())
+    return; const no = await canLive(); $('lvu').value = store.get('yt') || ''; $('lerr').textContent = no ? `この端末のブラウザは、${no}をライブ用に作る部品がありません。iPhone は iOS 26 以上の Safari、Mac は Chrome で開いてください。` : ''; $('lgo').disabled = !!no; urlUI(!readUrl($('lvu').value)); liveUI(); $('lvd').style.display = 'flex'; };
+const urlUI = open => { $('lvn').style.display = open ? '' : 'none'; $('lch').style.display = open ? 'none' : ''; };
+$('lch').onclick = () => urlUI(true);
+function liveUI() {
+    const row = (t, ok, f, n) => { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = (ok ? '✓ ' : '') + t; if (!ok)
+        s.className = 'ng'; d.append(s); if (f) {
+        const b = document.createElement('button');
+        b.textContent = n;
+        b.onclick = f;
+        d.append(b);
+    } return d; };
+    $('lst').replaceChildren(row(src ? 'カメラ：動いています' : 'カメラ：まだ動いていません', !!src, src ? 0 : async () => { await $('cam').onclick(); liveUI(); }, 'カメラを動かす'), row('声：' + VO[vi][0] + (ns ? '' : '／BGM：' + (bv || 'なし')), true, () => { $('lcl').onclick(); $('bgm').onclick(); }, '変える'), row('コメント：' + (chat.on ? 'つないでいます' : CO.key ? '始めると、つなぎます' : 'まだ使っていません'), true, () => { $('lcl').onclick(); cmdOpen(); }, '設定'), row(readUrl($('lvu').value) ? 'つなぐ先：覚えています' : 'つなぐ先：下に URL を貼ってください', !!readUrl($('lvu').value)));
+}
+$('lvu').addEventListener('input', liveUI);
+$('lcl').onclick = () => { $('lvd').style.display = 'none'; $('lvu').value = ''; };
+$('lrm').onclick = () => { try {
+    localStorage.removeItem('yt');
+}
+catch (e) { } $('lvu').value = ''; $('lerr').textContent = '消しました。'; };
+$('lgo').onclick = async () => {
+    const u = readUrl($('lvu').value);
+    if (!u) {
+        $('lerr').textContent = /^rtmp/i.test($('lvu').value.trim()) ? 'これは別の方式（RTMP）の URL です。YouTube Studio で、ストリームキーの方式を「HLS」にしたものを貼ってください。' : 'URL が違うようです。https://a.upload.youtube.com/ で始まる「ストリーム URL」を、そのまま貼ってください。';
+        return;
+    }
+    reader.unlock();
+    $('lgo').disabled = true;
+    hush();
+    try {
+        if (bl)
+            await loadBgm(bgmUrl());
+        for (const k of ['op', 'ed'])
+            if (pick[k])
+                await loadBgm(songUrl(pick[k]));
+        await sound();
+        const no = await canLive(ac.sampleRate);
+        if (no)
+            throw Error('この端末では、' + no + 'をライブ用に作れません');
+        const nm = `${NAME()}_ライブ_${new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
+        let kp = null;
+        if (await tape.room() < 2e9)
+            say('⚠️ この端末の空きが少ないので、ライブの録画は途中までしか残せないかもしれません。', 9000);
+        lv = await live($('c'), ac, fin, u, S => { if (lv !== S)
+            return; const weak = S.wait > 2 || S.bad > 1; $('lvs').classList.toggle('weak', weak); $('lvs').textContent = weak ? '電波が弱いです' : `ライブ送信中 1秒${S.fps}コマ` + (S.krr || kp?.bad ? '・⚠️録画なし' : kp ? '・録画中' : ''); }, (w, h, v, a, z, d) => { kp ||= new Keep(w, h, ac.sampleRate, k => tape.file(`${nm}${k > 1 ? '_' + k : ''}.mp4`, 'video/mp4')); kp.add(v, a, z, d); });
+        lv.onstop = () => { const S = lv; lv = null; if (S.err && CO.mode === 0 && CO.key)
+            reader.say('ライブが止まりました。画面を見てください。'); offair(); $('lvs').style.display = 'none'; say(S.err ? 'ライブが止まりました。（' + S.err + '）' : 'ライブの送信を終わりました。YouTube Studio でも「ライブ配信を終了」を押してください。', 12000); kp?.end().then(async (L) => { const g = L.filter(x => x.ok).pop(); await oldUI(); if (!g)
+            return say('⚠️ ライブの録画を、この端末に残せませんでした。YouTube のアーカイブを確かめてください。', 15000); const t = (await tape.list()).find(t => t.id === g.id); if (!t)
+            return; showTake(await tape.load(t), t.id); $('tms').textContent = (L.length > 1 ? `ライブの録画は ${L.length} 本に分かれています（30分ごと）。「もう1本前」で出せます。` : '') + 'YouTube Studio で「ライブ配信を終了」を押すのも忘れずに。' + KEPT; oldUI(); }); };
+        store.set('yt', $('lvu').value.trim());
+        $('lcl').onclick();
+        mr = lv;
+        mr.start();
+        onair();
+        if (!chat.on)
+            cmGo();
+        $('lvs').textContent = 'ライブ送信中';
+        $('lvs').style.display = 'block';
+        if (!src)
+            say('カメラがまだ動いていません。いまは、' + NAME() + 'がひとりで動いています。', 8000);
+    }
+    catch (e) {
+        lv = null;
+        quiet();
+        $('lerr').textContent = '始められませんでした。（' + (e.message || e.name) + '）';
+    }
+    $('lgo').disabled = false;
+};
+document.addEventListener('visibilitychange', () => { if (lv && document.visibilityState === 'visible')
+    ac?.resume(); });
+var trayUI = () => {
+    const t = $('tray');
+    if (!t)
+        return;
+    if (document.body.classList.contains('shown') !== !!show.on) {
+        const m = $('cm').classList;
+        if (show.on) {
+            trayUI.m = !m.contains('min');
+            m.remove('big');
+            m.add('min');
+        }
+        else if (trayUI.m)
+            m.remove('min');
+        if (!show.on) {
+            fresh = 0;
+            $('cml').scrollTop = $('cml').scrollHeight;
+        }
+        cmUI();
+    }
+    document.body.classList.toggle('shown', !!show.on);
+    $('pout').textContent = show.now?.live ? '画面をしまう' : show.now?.video ? '動画をしまう' : '写真をしまう';
+    const mk = (x, f, c) => { const b = document.createElement('button'); b.textContent = x; b.onclick = f; if (c)
+        b.className = c; return b; }, L = [mk('＋ 選ぶ', () => $('pf').click()), mk('＋ 画面', () => addScreen())];
+    if (!show.items.length) {
+        const n = document.createElement('div');
+        n.className = 'n';
+        n.textContent = 'ここに出る小さい絵は、自分にだけ見えます。押した物だけが映ります。';
+        L.push(n);
+    }
+    show.items.forEach((it, i) => { const b = mk('', () => { show.toggle(it); if (show.on && it.live)
+        say('いま、この画面が映っています。かくすときは「しまう」。', 5000); if (show.on && recing())
+        menu(false); if (show.on && it.video && recing() && show.sound)
+        say('動画の音は、見ている人にだけ聞こえます。', 4000); }, 't' + (show.on && show.now === it ? ' on' : '')); b.setAttribute('aria-label', `${i + 1}番の${it.live ? '画面' : it.video ? '動画' : '写真'}を${show.on && show.now === it ? 'しまう' : '見せる'}`); if (it.live) {
+        const s = document.createElement('span');
+        s.textContent = '画面';
+        b.append(it.mini, s);
+    }
+    else
+        b.style.backgroundImage = `url(${it.pv ||= it.thumb.toDataURL('image/jpeg', .8)})`; if (it.video) {
+        const s = document.createElement('span');
+        s.textContent = '▶ ' + (it.sec < 3600 ? `${Math.floor(it.sec / 60)}:${String(Math.floor(it.sec % 60)).padStart(2, '0')}` : '');
+        b.append(s);
+    } L.push(b); });
+    if (show.items.length) {
+        if (show.on)
+            L.splice(2, 0, mk('しまう', () => show.hide()));
+        L.push(mk('置き方：' + LAY[show.lay].name, () => { show.lay = show.lay === 'a' ? 'b' : 'a'; store.set('lay', show.lay); trayUI(); fit(); }));
+        if (show.items.some(i => i.video))
+            L.push(mk('動画の音：' + (show.sound ? '入' : '切'), () => { show.setSound(!show.sound); trayUI(); }));
+        L.push(mk('全部はずす', () => show.clear()));
+    }
+    const x = t.scrollLeft;
+    t.replaceChildren(...L);
+    t.scrollLeft = x;
+    $('pic').classList.toggle('on', !!show.on);
+};
+const addScreen = async () => { if (!Show.canScreen)
+    return say('iPhone のブラウザは、ページから画面を写せません。画面収録した動画を「＋ 選ぶ」で見せるか、Mac の Chrome で使ってください。', 11000); say('見せたい「ウィンドウ」を1つ選んでください。画面全体を選ぶと、通知なども映ります。', 15000); try {
+    const it = await show.screen();
+    if (show.items.filter(i => i.live).length && !show.on)
+        show.lay = 'b';
+    trayUI();
+    say('まだ映っていません。小さい絵を見て、パスワードや名前が見えていないか確かめてから、押してください。', 10000);
+    return it;
+}
+catch (e) {
+    say(e.name === 'NotAllowedError' ? '画面は選ばれませんでした。Mac で選べないときは、システム設定 →「プライバシーとセキュリティ」→「画面収録」で Chrome を許可してください。' : '画面を使えませんでした。（' + (e.message || e.name) + '）', 9000);
+} };
+show.lost = was => say(was ? '画面の共有が終わりました。' : '選んだ画面が閉じられました。', 5000);
+if (Show.canScreen)
+    $('pic').textContent = '写真・動画・画面';
+function trayOpen(on) { $('tray').classList.toggle('open', on); document.body.classList.toggle('share', on); }
+$('pout').onclick = () => { show.hide(); trayUI(); };
+$('pic').onclick = () => { trayOpen(!$('tray').classList.contains('open')); trayUI(); };
+$('pf').onchange = async (e) => { const f = [...e.target.files]; e.target.value = ''; if (!f.length)
+    return; trayOpen(true); say('読みこみ中…'); const bad = await show.add(f); say(bad.length ? `${bad.length}つは開けませんでした。（${bad.slice(0, 2).join('、')}）` : '小さい絵を押すと映ります。もう一度押すと、しまいます。', 6000); };
+show.lay = store.get('lay') === 'b' ? 'b' : 'a';
+let pw;
+$('pop').onclick = () => { if (pw && !pw.closed)
+    return pw.focus(); pw = open('', 'guru', 'popup,width=960,height=540'); if (!pw)
+    return say('窓が開けませんでした。ブラウザのポップアップを許可してください。', 6000); const d = pw.document; d.title = NAME() + '（出力）'; d.body.style.cssText = 'margin:0;background:#000;overflow:hidden'; const v = d.createElement('video'); v.muted = v.autoplay = v.playsInline = true; v.style.cssText = 'width:100vw;height:100vh;object-fit:cover;display:block'; v.srcObject = $('c').captureStream(30); d.body.replaceChildren(v); v.play().catch(() => { }); say('この窓を OBS で取りこみます。元の画面は、かくさずに横に並べておいてください。', 9000); };
+$('rec').onclick = async () => {
+    if (mr?.state === 'recording') {
+        if (lv && !sure) {
+            sure = setTimeout(() => sure = 0, 4000);
+            return say('もう一度押すと、ライブを終わります。', 4000);
+        }
+        clearTimeout(sure);
+        sure = 0;
+        return stopRec();
+    }
+    $('rec').disabled = true;
+    hush();
+    try {
+        if (bl)
+            await loadBgm(bgmUrl());
+        for (const k of ['op', 'ed'])
+            if (pick[k])
+                await loadBgm(songUrl(pick[k]));
+        await sound();
+        const st = $('c').captureStream(30);
+        st.addTrack(out.stream.getAudioTracks()[0].clone());
+        const type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)), buf = [], nm = `${NAME()}_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.${type.includes('mp4') ? 'mp4' : 'webm'}`, tp = tape.start(nm, type.split(';')[0]);
+        tape.room().then(b => { if (b < 1e9)
+            say('⚠️ この端末に録画を残せる場所が、もう少しです。撮り終わったら、いらない録画を消してください。', 9000); });
+        mr = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3, videoKeyFrameIntervalDuration: 2000 });
+        mr.ondataavailable = e => { if (e.data.size) {
+            buf.push(e.data);
+            tp.add(e.data);
+        } };
+        mr.onstop = () => { st.getTracks().forEach(t => t.stop()); offair(); showTake(new File(buf, nm, { type: type.split(';')[0] }), tp.id); $('tms').textContent = '端末の中に残しています…'; tp.end().then(ok => { if (takeId === tp.id)
+            $('tms').textContent = ok ? KEPT : '⚠️ この録画は、端末の中に残せませんでした。とじる前に、かならず保存してください。'; oldUI(); }); };
+        mr.start(1000);
+        onair();
+    }
+    catch (e) {
+        quiet();
+        msg('録画できませんでした。ブラウザでマイクを許可してください。（' + e.name + '）');
+    }
+    $('rec').disabled = false;
+};
+var takeId = 0, delSure = 0;
+const KEPT = 'この録画は、この端末の中にも残しています。とじても、あとから出せます。大事なものは、早めに保存してください。';
+function showTake(f, id) { take = f; takeId = id; if ($('tv').src)
+    URL.revokeObjectURL($('tv').src); $('tv').src = $('get').href = URL.createObjectURL(f); $('get').download = f.name; $('share').style.display = navigator.canShare?.({ files: [f] }) ? '' : 'none'; $('del').textContent = 'この録画を消す'; $('tms').textContent = ''; $('take').style.display = 'flex'; }
+async function oldUI() { const L = await tape.list(), un = L.filter(t => !t.saved).length; $('old').style.display = L.length ? '' : 'none'; $('old').classList.toggle('on', !!un); if (un)
+    $('main').append($('old'));
+else
+    $('g3').prepend($('old')); $('old').textContent = un ? '保存していない録画' + (un > 1 ? `（${un}本）` : '') : '前の録画'; $('prev').style.display = L.some(t => t.id < takeId) ? '' : 'none'; return L; }
+const openOld = async (before) => { const t = (await tape.list()).find(t => !before || t.id < before); if (!t)
+    return; say('録画を開いています…'); try {
+    const f = await tape.load(t);
+    say('');
+    showTake(f, t.id);
+    $('tms').textContent = new Date(t.at).toLocaleString('ja-JP') + ' に撮った録画です。';
+    oldUI();
+}
+catch (e) {
+    say('録画を開けませんでした。（' + (e.message || e.name) + '）', 8000);
+} };
+const okTake = () => tape.saved(takeId).then(oldUI, () => { });
+$('old').onclick = () => recing() || openOld();
+$('prev').onclick = () => openOld(takeId);
+$('get').addEventListener('click', okTake);
+$('share').onclick = () => navigator.share({ files: [take] }).then(() => { okTake(); $('tms').textContent = '送りました。写真アプリなどに入ったか、とじる前に見てください。'; }, e => { if (e.name !== 'AbortError')
+    $('tms').textContent = '送れませんでした。「ファイルに保存」をためしてください。'; });
+$('del').onclick = async () => { if (!delSure) {
+    $('del').textContent = 'もう一度押すと消えます（もどせません）';
+    delSure = setTimeout(() => { delSure = 0; $('del').textContent = 'この録画を消す'; }, 4000);
+    return;
+} clearTimeout(delSure); delSure = 0; await tape.drop(takeId).catch(() => { }); $('again').onclick(); oldUI(); };
 $('get').addEventListener('click', () => { $('tms').textContent = 'ファイルに保存しました。「ファイル」アプリで開けるか、とじる前に見てください。'; });
 $('again').onclick = () => { $('tv').pause(); $('take').style.display = 'none'; };
-oldUI(); addEventListener('beforeunload', e => { if (recing()) e.preventDefault(); }); // 録画中・ライブ中に、まちがってページを閉じかけたら聞く
-$('edit').onclick = () => { const W = $('wrap'); W.innerHTML = ''; const im = new Image(); im.src = F.toDataURL(); W.append(im); for (const k in JP) { const d = document.createElement('div'); d.className = 'p'; d.innerHTML = `<span>${JP[k]}</span>`; const put = () => { d.style.left = rig.points[k][0] * 100 + '%'; d.style.top = rig.points[k][1] * 100 + '%'; }; put(); d.onpointerdown = e => d.setPointerCapture(e.pointerId); d.onpointermove = e => { if (!d.hasPointerCapture(e.pointerId)) return; const b = im.getBoundingClientRect(); rig.points[k] = [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height].map(v => +Math.min(1, Math.max(0, v)).toFixed(4)); put(); }; W.append(d); } $('rig').style.display = 'block'; };
+oldUI();
+addEventListener('beforeunload', e => { if (recing())
+    e.preventDefault(); });
+$('edit').onclick = () => { const W = $('wrap'); W.innerHTML = ''; const im = new Image(); im.src = F.toDataURL(); W.append(im); for (const k in JP) {
+    const d = document.createElement('div');
+    d.className = 'p';
+    d.innerHTML = `<span>${JP[k]}</span>`;
+    const put = () => { d.style.left = rig.points[k][0] * 100 + '%'; d.style.top = rig.points[k][1] * 100 + '%'; };
+    put();
+    d.onpointerdown = e => d.setPointerCapture(e.pointerId);
+    d.onpointermove = e => { if (!d.hasPointerCapture(e.pointerId))
+        return; const b = im.getBoundingClientRect(); rig.points[k] = [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height].map(v => +Math.min(1, Math.max(0, v)).toFixed(4)); put(); };
+    W.append(d);
+} $('rig').style.display = 'block'; };
 $('save').onclick = async () => { localStorage.setItem('rig:' + location.pathname, JSON.stringify(rig)); $('rig').style.display = 'none'; await build(); };
 $('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rig, null, 1)])); a.download = 'rig.json'; a.click(); };
-await init(); if (rig?.type === 'guru3d') { await two().catch(() => { $('who').style.display = 'none'; }); const w = Q.get('who') || !rec && store.get('who'); if (w && w !== 'guru') await goWho(w); whoUI(); } else { $('who').style.display = 'none'; $('bgm').style.display = $('op').style.display = $('ed').style.display = 'none'; if (rig?.type !== 'vrm') $('yt').style.display = $('pop').style.display = 'none'; bl = pick.op = pick.ed = 0; }
-if (rec) { // 1コマずつ正確に書き出す（render_video.py から呼ばれる）
-  window.vt = { show, fit, aim, cast, goWho, talkTo, get av() { return av; }, C, prep: track, async frame(url, i, fps) { const im = await loadImage(url), r = tracker.read(im, Math.round(i * 1000 / fps) + 1), inf = apply_(r, av.state, mirror); for (let k = i ? 1 : 30; k--;) av.update(1 / fps); draw(); return { inf, jpg: $('c').toDataURL('image/jpeg', .95) }; }, pose(st, n = 60) { Object.assign(av.state, st); for (let k = n; k--;) av.update(1 / 30); draw(); return $('c').toDataURL('image/jpeg', .93); }, warm(st, n) { Object.assign(av.state, st); for (let k = n; k--;) av.update(1 / 24); }, pose60(st) { Object.assign(av.state, st); av.update(1 / 60); draw(); return $('c').toDataURL('image/jpeg', .95); }, pose24(st) { this.warm(st, 1); draw(); return $('c').toDataURL('image/jpeg', .94); }, mirror(v) { mirror = v; }, step(dt, st) { Object.assign(av.state, st); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [pan, $('c').toDataURL('image/jpeg', .9)]; }, spin(dt, st) { Object.assign(av.state, st); if (!spin) $('spin').onclick(); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [spin, $('c').toDataURL('image/jpeg', .93)]; } };
-} else requestAnimationFrame(loop);
+window.HX = () => ({ キャラ: NAME(), 出し方: cast.mode + '・' + VN[view], カメラ: src === 'cam' ? '動いています（' + ($('fps').textContent || '計り中') + '）' : src || '止まっています', 録画とライブ: lv ? `ライブ中（送った ${lv.sent}・待ち ${lv.wait}・失敗 ${lv.bad}・捨てた ${lv.lost}・${lv.kbps}kbps）` : recing() ? '録画中' : 'していません', 声: VO[vi][0] + '・仕上げ ' + fi + '・マイク ' + (micB ? '通話用' : 'そのまま') + (dnst ? '・' + dnst : ''), コメント: cstat || 'つないでいません' });
+await init();
+if (rig?.solo) {
+    $('who').style.display = 'none';
+    whoUI();
+    noSong();
+}
+else if (rig?.type === 'guru3d') {
+    await two().catch(() => { $('who').style.display = 'none'; });
+    const w = Q.get('who') || !rec && store.get('who');
+    if (w && w !== 'guru')
+        await goWho(w);
+    whoUI();
+}
+else {
+    $('who').style.display = 'none';
+    noSong();
+    if (rig?.type !== 'vrm')
+        $('yt').style.display = $('pop').style.display = 'none';
+}
+if (rec) {
+    window.vt = { show, fit, aim, cast, goWho, talkTo, get av() { return av; }, C, prep: track, async frame(url, i, fps) { const im = await loadImage(url), r = tracker.read(im, Math.round(i * 1000 / fps) + 1), inf = apply_(r, av.state, mirror); for (let k = i ? 1 : 30; k--;)
+            av.update(1 / fps); draw(); return { inf, jpg: $('c').toDataURL('image/jpeg', .95) }; }, pose(st, n = 60) { Object.assign(av.state, st); for (let k = n; k--;)
+            av.update(1 / 30); draw(); return $('c').toDataURL('image/jpeg', .93); }, warm(st, n) { Object.assign(av.state, st); for (let k = n; k--;)
+            av.update(1 / 24); }, pose60(st) { Object.assign(av.state, st); av.update(1 / 60); draw(); return $('c').toDataURL('image/jpeg', .95); }, pose24(st) { this.warm(st, 1); draw(); return $('c').toDataURL('image/jpeg', .94); }, mirror(v) { mirror = v; }, step(dt, st) { Object.assign(av.state, st); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [pan, $('c').toDataURL('image/jpeg', .9)]; }, spin(dt, st) { Object.assign(av.state, st); if (!spin)
+            $('spin').onclick(); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [spin, $('c').toDataURL('image/jpeg', .93)]; } };
+}
+else
+    requestAnimationFrame(loop);
 document.body.dataset.ready = 1;
 </script></html>
