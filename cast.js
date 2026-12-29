@@ -41,10 +41,11 @@ export class Cast {
         }
         o.nod += dt;
         const q = o.nod / .46, p = q < 1 ? sin(PI * q) ** 2 : o.two && q < 2 ? .72 * sin(PI * (q - 1)) ** 2 : 0, w = sin(t * .37) * .5 + sin(t * .23 + 1) * .5;
-        s.yaw = o.side * (.40 + .07 * w);
+        const fc = cos(s.turn || 0) < 0 ? -1 : 1;
+        s.yaw = fc * o.side * (.40 + .07 * w);
         s.pitch = .02 + .26 * (o.big || 1) * p + .02 * sin(t * .7);
-        s.roll = -o.side * (.05 + .07 * sm(.2, .9, sin(t * .31)));
-        s.bodyYaw = o.side * .10;
+        s.roll = -fc * o.side * (.05 + .07 * sm(.2, .9, sin(t * .31)));
+        s.bodyYaw = fc * o.side * .10;
         s.lean = 0;
         s.bend = .03 + .05 * p;
         s.sway = .10 * sin(t * .8);

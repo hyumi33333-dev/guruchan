@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box}html{overscroll-behavior:none}body{margin:0;overscroll-behavior:none;height:100vh;height:100dvh;overflow:hidden;background:#dfeae6;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#33413d}canvas#c{position:fixed;inset:0;width:100%;height:100%}#bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button,label.b{border:0;border-radius:99px;padding:12px 18px;min-height:44px;font:inherit;font-size:15px;background:#fffdf8;color:#33413d;box-shadow:0 1px 4px #0003;cursor:pointer}button.on{background:#3f7f78;color:#fff}#msg{position:fixed;top:12px;left:12px;right:12px;width:fit-content;margin:auto;padding:6px 14px;border-radius:16px;background:#fffdf8e6;text-align:center;font-size:15px;line-height:1.5}#msg:empty{display:none}video{position:fixed;right:12px;top:56px;width:112px;border-radius:10px;display:none}#take{position:fixed;inset:0;background:#26323af2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;color:#fff}#take video{position:static;display:block;width:auto;max-width:100%;max-height:58dvh;border-radius:12px}#take div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#take a{border-radius:99px;padding:12px 18px;background:#3f7f78;color:#fff;text-decoration:none}#rec.on{background:#c62f4b}#fps{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));padding:3px 10px;border-radius:12px;background:#0007;color:#fff;font-size:13px;pointer-events:none}#fps:empty{display:none}#key{position:fixed;inset:0;background:#dfeae6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}#key input{font:inherit;font-size:16px;padding:12px;border:1px solid #33413d;border-radius:10px;width:min(320px,100%)}body.tall{background:#190930}body.tall #bar{gap:6px}body.tall button,body.tall label.b{padding:10px 14px;font-size:14px}body.tall #msg{top:calc(max(12px,env(safe-area-inset-top)) + 34px)}body.tall video#v{width:76px;top:calc(max(12px,env(safe-area-inset-top)) + 34px)}body.locked #bar{display:none}body.tall #msg{max-width:calc(100% - 200px)}#echo,#guru,#naru,#puku{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#echo{touch-action:none}#echo.on{background:#6a48b8}#guru.on{background:#e8873a}#puku.on{background:#d9534a}#naru.on{background:#f4527c}body.recing :is(#cam,#yt,#old,#g3,#tabs>:last-child,#word,#bg,#mir),body.recing video#v{display:none!important}body.rec #bar,body.rec #msg,body.rec video{display:none!important}#rig{position:fixed;inset:0;background:#dfeae6;display:none;overflow:auto}#rig .p{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#e2725bcc;border:2px solid #fff;touch-action:none}#rig .p span{position:absolute;left:28px;top:2px;font-size:11px;white-space:nowrap;background:#fffc;padding:1px 4px;border-radius:4px}#wrap{position:relative;margin:56px auto 90px;width:min(92vw,60vh)}#wrap img{width:100%;display:block}body.tall #bar{gap:4px;padding-bottom:max(6px,env(safe-area-inset-bottom))}#lvs{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));display:none;background:#c3262e;color:#fff;border-radius:99px;padding:5px 12px;font-size:13px}#lvs.weak{background:#a86a00}#lvd{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px;z-index:9}#lvd>div{background:#fffdf8;border-radius:18px;padding:18px;max-width:420px;max-height:100%;overflow:auto;font-size:14px;line-height:1.7}#lvd b{font-size:17px}#lvd p{margin:8px 0}#lvu{width:100%;font-size:16px;padding:10px;border:1px solid #9bb;border-radius:10px;-webkit-text-security:disc}#lvd button{margin:4px 4px 0 0;background:#e6efec}#lvd #lgo{background:#c3262e;color:#fff}#lerr{color:#b3261e}.dlg{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px;z-index:9}.dlg>div{background:#fffdf8;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:100%;overflow:auto;font-size:14px;line-height:1.7}.dlg b{font-size:17px}.dlg p{margin:8px 0}.dlg button{margin:4px 4px 0 0;background:#e6efec;padding:8px 14px}.dlg #wdo.on{background:#3f7f78;color:#fff}#sms{min-height:3.4em;font-weight:bold;color:#2f625c}.sl{display:block;margin:10px 0}.sl output{float:right;font-weight:bold}.sl input{display:block;width:100%;height:34px;accent-color:#e2574c}.dlg button.on{background:#3f7f78;color:#fff}.dlg #scl{margin-top:14px}.dlg #sgo{background:#e2574c;color:#fff}.dlg button:disabled{opacity:.45}#wdm{min-height:3.4em;font-weight:bold;color:#a8442f}.wr{display:flex;align-items:center;gap:4px;border-top:1px solid #dbe5e1;padding:6px 0}.wr span{flex:1}.wr small{display:block;color:#5d706a}.wr button.on{background:#e2574c;color:#fff}body.tall #pop{display:none!important}#pic.on{background:#3f7f78}#tray{flex:0 0 100%;display:none;gap:8px;align-items:center;overflow-x:auto;background:#fffdf8e6;border-radius:14px;padding:8px;font-size:12.5px;line-height:1.5}#tray.open{display:flex}#tray>*{flex:none}#tray .t{position:relative;width:58px;height:58px;padding:0!important;border-radius:10px;overflow:hidden;background:#26323a center/cover;height:58px!important;min-height:58px!important;color:#fff}#tray .t.on{outline:4px solid #e2574c;outline-offset:-1px}#tray .t span{position:absolute;right:3px;bottom:3px;background:#000a;border-radius:6px;padding:0 5px;font-size:11px;line-height:16px}#tray .t canvas{position:absolute;inset:0;width:100%;height:100%}#tray .n{flex:0 1 auto;min-width:150px}#bar{flex-direction:column;flex-wrap:nowrap;align-items:center}#bar .g,#tabs,#main{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}#bar .g{display:none;background:#fffdf8d9;border-radius:18px;padding:8px}#bar .g.open{display:flex}#bar .g button,#bar .g .b{font-size:14px;padding:0 13px;min-height:40px;line-height:40px;box-shadow:none;background:#e6efec}#bar .g button.on{background:#3f7f78}#bar #echo.on{background:#6a48b8}#bar #guru.on{background:#e8873a}#bar #puku.on{background:#d9534a}#bar #naru.on{background:#f4527c}#tabs{flex-wrap:nowrap;gap:0;background:#000a;border-radius:99px;padding:3px}#tabs button{background:none;box-shadow:none;color:#fff;font-size:13px;padding:0 12px;min-height:36px;white-space:nowrap}#tabs button.on{background:#fffdf8;color:#33413d}#talk{display:none;align-items:center;gap:4px;background:#000a;color:#fff;border-radius:99px;padding:4px 4px 4px 14px;font-size:13px}#talk.open{display:flex}#talk button{background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:bold;padding:0 16px;min-height:44px}#talk button.on{background:#fffdf8;color:#33413d}#main{gap:8px;flex-wrap:nowrap}#main button{font-size:15px!important;font-weight:bold;padding:0 16px!important;min-height:48px;white-space:nowrap}#main #yt,#main #rec.on{background:#c62f4b;color:#fff}#main #rec:not(.on)::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#c62f4b;margin-right:6px}body.tall #main button{font-size:14px!important;padding:0 13px!important}#bar:has(#main #old) #main{flex-wrap:wrap}#lst{margin:10px 0}#lst>div{display:flex;align-items:center;gap:8px;border-top:1px solid #dbe5e1;padding:7px 0}#lst span{flex:1}#lst .ng{color:#b3261e;font-weight:bold}#mn,#pout,#vq{display:none}body.recing #vq{display:flex;gap:8px}#vq button{min-height:44px;padding:0 16px;font-size:15px;font-weight:bold}#vq button.on{background:#3f7f78;color:#fff}[data-v][hidden]{display:none!important}body.recing #mn{display:block;background:#000b;color:#fff;box-shadow:none}body.recing:not(.mopen) :is(#tabs,#tray,#bar .g){display:none!important}body.mopen #cm{display:none!important}body.shown:not(.share) #pout,body.recing.shown:not(.mopen) #pout{display:block}#pout{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));z-index:3;background:#000b!important;color:#fff;box-shadow:none;font-size:13px!important;padding:0 14px!important;min-height:44px}#cm{display:none;position:fixed;left:8px;width:min(74vw,360px);flex-direction:column;gap:6px;z-index:3;font-size:16px;line-height:1.45;pointer-events:none}#cm.open{display:flex}body.rec #cm{display:none}#cmh{display:flex;gap:6px;align-items:center;pointer-events:auto}body #cmh button{font-size:13px;padding:0 12px;min-height:44px;background:#000b;color:#fff;box-shadow:none;white-space:nowrap}body #cmh button.on{background:#3f7f78}body #cmh button.new{background:#e2574c}#cms{align-self:flex-start;background:#a86a00;color:#fff;border-radius:12px;padding:5px 12px;font-size:13px}#cms:empty{display:none}#cml{max-height:var(--h,30dvh);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;pointer-events:auto;-webkit-overflow-scrolling:touch}#cm.big #cml{max-height:52dvh}#cm.min #cml{display:none}#cml>div{align-self:flex-start;max-width:100%;background:#fffdf8ee;color:#26323a;border-radius:14px;padding:6px 12px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#cml small{display:block;font-size:12px;color:#5d706a}#cml .own{background:#dff1ecee}#cml .gift{background:#ffe08aee;font-weight:bold}#cml .sys{background:#e9e2f7ee;font-size:14px}#cmd input[type=text],#cmk{width:100%;font-size:16px;padding:10px;border:1px solid #9bb;border-radius:10px;background:#fff;color:#33413d}#cmk{-webkit-text-security:disc}#cme{min-height:1.7em;font-weight:bold;color:#a8442f}#cme.ok{color:#2f625c}.dlg #cgo{background:#3f7f78;color:#fff}</style>
 <script>window.EL=[];const el=t=>{t=String(t).slice(0,300);if(EL.at(-1)!==t)EL.push(t);if(EL.length>20)EL.shift()};addEventListener('error',e=>el(e.message?e.message+(e.filename?'（'+e.filename.split('/').pop().split('?')[0]+':'+e.lineno+'）':''):'読みこめない物：'+(e.target?.src||e.target?.href||'').split('/').pop().split('#')[0]),true);addEventListener('unhandledrejection',e=>el(e.reason?.message||e.reason));{const o=console.error;console.error=(...a)=>{el(a.map(x=>x?.message||x).join(' '));o(...a)}}</script>
 <canvas id="c"></canvas><video id="v" playsinline muted></video><div id="msg">読みこみ中…</div><div id="fps"></div><form id="key"><label for="kv">ぐるちゃんのかぎを入れてください</label><input id="kv" autocomplete="off" autocapitalize="off" spellcheck="false"><button>ひらく</button></form>
-<div id="bar"><div id="talk"><span>話す人</span><button data-k="guru">ぐるちゃん</button><button data-k="kura"></button></div><div id="tray"></div><div class="g" id="g0"><button id="guru">目ぐるぐる</button><button id="naru">🍥目</button><button id="puku">ぷくー</button><button id="niya">ニヤリ</button><button id="hold" style="display:none">笑いをこらえる</button><button id="spin">くるっと回る</button><button id="jump">ジャンプ</button></div><div class="g" id="g1"><button data-v="4" hidden>🍥ボイス</button><button data-v="5" hidden>🪼ボイス</button><button id="voice">声：そのまま</button><button id="echo">エコー</button><button id="bgm">BGM：なし</button><button id="op">OP：なし</button><button id="ed">ED：なし</button><button id="only">自分の声だけ：切</button><button id="word">合言葉</button></div><div class="g" id="g2"><button id="who">出る人：ぐるちゃん</button><button id="size">写り：上半身</button><button id="pic">写真・動画</button><button id="bg">背景</button><button id="mir" class="on">鏡</button><button id="turn">うしろを見る</button><input id="pf" type="file" accept="image/*,video/*" multiple hidden></div><div class="g" id="g3"><button id="old" style="display:none">前の録画</button><label class="b">動画で動かす<input id="file" type="file" accept="video/*" hidden></label><button id="pop">出力の窓</button><label class="b" id="mdl" style="display:none">モデルを選ぶ（VRM）<input id="mdf" type="file" accept=".vrm" hidden></label><button id="info" style="display:none">利用条件</button><button id="edit">骨の位置</button><button id="help">困ったとき</button></div><div id="tabs"><button>表情・動き</button><button>声・音</button><button>写真・映り方</button><button>ほか</button></div><div id="vq" role="group" aria-label="声の切りかえ"><button data-v="4" hidden>🍥ボイス</button><button data-v="5" hidden>🪼ボイス</button></div><div id="main"><button id="mn" aria-expanded="false">ボタンを出す</button><button id="cam">カメラで動かす</button><button id="rec">録画する</button><button id="yt">ライブする</button></div></div>
+<div id="bar"><div id="talk"><span>話す人</span><button data-k="guru">ぐるちゃん</button><button data-k="kura"></button></div><div id="tray"></div><div class="g" id="g0"><button id="guru">目ぐるぐる</button><button id="naru">🍥目</button><button id="puku">ぷくー</button><button id="niya">ニヤリ</button><button id="hold" style="display:none">笑いをこらえる</button><button id="spin">くるっと回る</button><button id="jump">ジャンプ</button><button id="dance" style="display:none">クラゲダンス</button></div><div class="g" id="g1"><button data-v="4" hidden>🍥ボイス</button><button data-v="5" hidden>🪼ボイス</button><button id="voice">声：そのまま</button><button id="echo">エコー</button><button id="bgm">BGM：なし</button><button id="op">OP：なし</button><button id="ed">ED：なし</button><button id="only">自分の声だけ：切</button><button id="word">合言葉</button></div><div class="g" id="g2"><button id="who">出る人：ぐるちゃん</button><button id="size">写り：上半身</button><button id="pic">写真・動画</button><button id="bg">背景</button><button id="mir" class="on">鏡</button><button id="turn">うしろを見る</button><input id="pf" type="file" accept="image/*,video/*" multiple hidden></div><div class="g" id="g3"><button id="old" style="display:none">前の録画</button><label class="b">動画で動かす<input id="file" type="file" accept="video/*" hidden></label><button id="pop">出力の窓</button><label class="b" id="mdl" style="display:none">モデルを選ぶ（VRM）<input id="mdf" type="file" accept=".vrm" hidden></label><button id="info" style="display:none">利用条件</button><button id="edit">骨の位置</button><button id="help">困ったとき</button></div><div id="tabs"><button>表情・動き</button><button>声・音</button><button>写真・映り方</button><button>ほか</button></div><div id="vq" role="group" aria-label="声の切りかえ"><button data-v="4" hidden>🍥ボイス</button><button data-v="5" hidden>🪼ボイス</button></div><div id="main"><button id="mn" aria-expanded="false">ボタンを出す</button><button id="cam">カメラで動かす</button><button id="rec">録画する</button><button id="yt">ライブする</button></div></div>
 <button id="pout">写真をしまう</button><div id="cm"><div id="cml" role="log" aria-label="ライブのコメント"></div><div id="cms" role="status"></div><div id="cmh"><button id="cmn">コメント</button><button id="cmr"></button><button id="cmo">設定</button></div></div><div id="cmd" class="dlg"><div><b>ライブのコメント</b><p>コメントは、この画面にだけ出ます。配信の映像には入りません。</p><p>ライブの URL（見る人に渡すほう。「共有」で出る物）</p><input id="cmu" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/live/…"><p>コメントを見るための かぎ（API キー）</p><input id="cmk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><p>かぎを覚えるのは、この端末の中だけです。人に見せないでください。「非公開」のライブのコメントは見られません。ためすときは「限定公開」にしてください。</p><p id="cme" role="status"></p><button id="cgo">コメントをつなぐ</button><button id="cfo">かぎと URL を消す</button><p><b style="font-size:15px">知らせ方</b></p><div id="cmm"></div><p>聞く場所</p><div id="cmp"></div><p id="cmpn"></p><div id="cmw"></div><label class="sl">読む速さ <output id="cmvo"></output><input id="cmv" type="range" min="0.7" max="1.5" step="0.1"></label><button id="cmt">ためしに聞く</button><button id="cmx">とじる</button></div></div><div id="lvs"></div><div id="snd" class="dlg"><div><b>音の確認</b><p>声を5秒だけためし録りすると、BGMと重ねて聞きながら、大きさと声を決められます。</p><button id="sgo">5秒ためし録り</button><button id="spl">聞く</button><p id="sms"></p><label class="sl">BGMの大きさ <output id="sbo"></output><input id="sb" type="range" min="0" max="100" step="5"></label><label class="sl">声の大きさ <output id="svl"></output><input id="sv" type="range" min="-8" max="8" step="1"></label><p>声の種類</p><div id="svo"></div><p>声の仕上げ（ライブ・録画の声にも、そのまま効きます）</p><div id="sfi"></div><p>マイク（変えたら、もう一度ためし録り）</p><div id="smi"></div><p id="sdn"></p><p>雑音が消えないとき（16秒録って、直す前の音をファイルにします。勝手に送られることはありません）</p><button id="spb">雑音をしらべる</button><button id="sps" style="display:none">ファイルを保存</button><button id="scl">とじる</button></div></div><div id="wdd" class="dlg"><div><b>合言葉</b><p>声で、ぐるちゃんの動きを出せます。動きごとに、好きな言葉を1つずつ覚えさせてください。</p><div id="wdl"></div><p id="wdm"></p><button id="wdo"></button><button id="wdc">とじる</button></div></div><div id="lvd"><div><b>YouTubeライブ</b><div id="lst"></div><div id="lvn"><p>YouTube Studio で作った、<b style="font-size:inherit">HLS</b> の「ストリーム URL」を貼ってください。</p><input id="lvu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://a.upload.youtube.com/…"><p>⚠️ この URL は、あなたのチャンネルへ送れる「かぎ」です。人に見せたり、送ったりしないでください。覚えるのはこの端末の中だけです。</p><button id="lrm">覚えた URL を消す</button></div><p id="lerr"></p><p>送るのは、ぐるちゃんの絵と声、「写真・動画」で押して見せた物だけ。あなたの顔は送りません。だれに見えるか（非公開・公開）は、YouTube Studio で決めた設定になります。</p><button id="lgo">送り始める</button><button id="lcl">とじる</button><button id="lch">URL を変える</button></div></div><div id="take"><video id="tv" playsinline controls></video><div><button id="share">送る・保存</button><a id="get">ファイルに保存</a><button id="prev" style="display:none">もう1本前</button><button id="del">この録画を消す</button><button id="again">とじる</button></div><p id="tms" style="margin:0;font-size:15px;text-align:center"></p></div>
 <div id="rig"><div id="wrap"></div><div id="bar"><button id="save">この位置で使う</button><button id="dl">rig.json を保存</button></div></div>
 <script type="module" src="./help.js"></script>
@@ -130,7 +130,7 @@ function fit() {
         R.setSize(w, h, false);
     C.aspect = w / h;
     cast.place(h > w);
-    const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d', top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : P.hip.y - .05, hh = Math.max((top - bot) / 2, (tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0;
+    const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d', top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34) + (da ? .20 : 0), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : P.hip.y - .05, hh = Math.max((top - bot) / 2, (da && cast.talk === 'kura' ? .60 : tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0;
     const D = hh / Math.tan(C.fov * Math.PI / 360) + .25, up = rig?.type === 'guru3d' ? .13 : 0;
     const L = show.layout(h > w, view), to = L ? [y, D / L[0], up, -L[1] / 2, L[2] / 2] : [y, D, up, 0, 0];
     if (rec || !cam3)
@@ -370,6 +370,7 @@ $('mn').onclick = () => menu(!document.body.classList.contains('mopen'));
 const VN = { bust: '上半身', full: '全身', up: 'アップ' };
 $('size').onclick = () => { view = { bust: 'full', full: 'up', up: 'bust' }[view] || 'bust'; $('size').textContent = '写り：' + VN[view]; fit(); };
 let spin = 0, more = 0, laps = 0, back = 0;
+const FACE = {};
 $('spin').onclick = () => { if (spin)
     more = 1;
 else
@@ -378,7 +379,7 @@ for (const e of ['pointerdown', 'visibilitychange'])
     addEventListener(e, () => { const v = bgv?.m || bgv?.v; if (!document.hidden && v?.play && v.paused)
         v.play().catch(() => { }); }, true);
 function doSpin(dt) { if (!spin)
-    return; const s = av.state; spin = Math.min(1, spin + dt / 1.7); s.turn = (laps + spin * spin * spin * (spin * (spin * 6 - 15) + 10)) * 2 * Math.PI + back; s.step = Math.min(1, spin * 5, (1 - spin) * 4); if (spin < 1)
+    return; const s = av.state; spin = Math.min(1, spin + dt / 2.5); s.turn = (laps + spin * spin * spin * (spin * (spin * 6 - 15) + 10)) * 2 * Math.PI + back; s.step = Math.min(1, spin * 5, (1 - spin) * 4); if (spin < 1)
     return; laps++; s.step = 0; spin = more ? 1e-6 : 0; more = 0; if (!spin)
     $('spin').classList.remove('on'); }
 let ju = 0, jmore = 0;
@@ -386,10 +387,65 @@ $('jump').onclick = () => { if (ju)
     jmore = 1;
 else
     ju = 1e-6; $('jump').classList.add('on'); };
-function moveAll(dt) { if (!ju)
-    return cast.update(dt); const s = av.state, h = s.hop, d = s.dip; ju += Math.min(dt, .05); const a = (ju - .22) / .60; s.hop = a > 0 && a < 1 ? .17 * 4 * a * (1 - a) : 0; s.dip = Math.max(d || 0, a <= 0 ? .8 : a > .93 && ju < 1.0 ? .65 : 0); cast.update(dt); s.hop = h; s.dip = d; if (ju < 1.15)
-    return; ju = jmore ? 1e-6 : 0; jmore = 0; if (!ju)
-    $('jump').classList.remove('on'); }
+let da = 0, dmore = 0, dnext = 0;
+const DL = 6, danceEnd = () => { const n = dnext; da = dnext ? 1e-6 : 0; dmore = dnext = 0; $('dance').classList.toggle('on', !!n); fit(); };
+$('dance').onclick = () => { if (cast.talk !== 'kura')
+    return; if (da > DL - 1.3)
+    dnext = 1;
+else if (da)
+    dmore = 1;
+else {
+    da = 1e-6;
+    fit();
+} $('dance').classList.add('on'); };
+function moveAll(dt) {
+    if (!ju && !da)
+        return cast.update(dt);
+    const s = av.state, keep = {};
+    for (const k of ['hop', 'dip', 'arms', 'hands', 'roll', 'pitch', 'lean', 'sway', 'smile', 'mouth', 'blinkL', 'blinkR'])
+        keep[k] = s[k];
+    if (da) {
+        da += Math.min(dt, .05);
+        const sm = (a, b) => { const x = Math.min(1, Math.max(0, (da - a) / (b - a))); return x * x * (3 - 2 * x); }, e = DL - .8, g = sm(.35, .95) * (dmore ? 1 : 1 - sm(e - .35, e + .15)), w = 2 * Math.PI * 1.4 * (da - .6), q = g * Math.sin(w), z = g * Math.sin(w - .8), A = {};
+        const p = sm(0, .85) * (dmore ? 1 : 1 - sm(e, e + .75)), pf = sm(.06, .95) * (dmore ? 1 : 1 - sm(e - .04, e + .7)), ta = .42 + (Math.PI - .50 - .42) * p, tf = .46 + (Math.PI - .05 - .46) * pf, H = {};
+        for (const [n, d] of [['R', -1], ['L', 1]]) {
+            A['arm' + n] = [d * Math.sin(ta) + .16 * q, -Math.cos(ta), .12];
+            A['fore' + n] = [d * Math.sin(tf) + .18 * z, -Math.cos(tf), .12];
+            if (pf > .55)
+                H[n] = { dir: [d * .10 + .26 * z, 1, .06], palm: [0, -.05, 1], world: true, curl: [.10, .05, .06, .09, .13] };
+        }
+        s.arms = A;
+        s.hands = H;
+        s.lean = (s.lean || 0) * (1 - g) + .055 * q;
+        s.sway = (s.sway || 0) * (1 - g) + .30 * q;
+        s.roll = (s.roll || 0) * (1 - .6 * g) + .09 * q;
+        s.pitch = (s.pitch || 0) - .08 * g;
+        s.smile = Math.max(s.smile || 0, g);
+        s.blinkL = Math.max(s.blinkL || 0, g);
+        s.blinkR = Math.max(s.blinkR || 0, g);
+        s.mouth = Math.max(s.mouth || 0, .55 * g);
+    }
+    if (ju) {
+        ju += Math.min(dt, .05);
+        const a = (ju - .22) / .60;
+        s.hop = a > 0 && a < 1 ? .17 * 4 * a * (1 - a) : 0;
+        s.dip = Math.max(s.dip || 0, a <= 0 ? .8 : a > .93 && ju < 1.0 ? .65 : 0);
+    }
+    cast.update(dt);
+    Object.assign(s, keep);
+    if (ju >= 1.15) {
+        ju = jmore ? 1e-6 : 0;
+        jmore = 0;
+        if (!ju)
+            $('jump').classList.remove('on');
+    }
+    if (da >= DL - .8 && dmore) {
+        da -= Math.round(1.4 * (DL - 1.75)) / 1.4;
+        dmore = 0;
+    }
+    if (da >= DL)
+        danceEnd();
+}
 $('turn').onclick = () => { back = back ? 0 : Math.PI; if (!spin)
     av.state.turn = laps * 2 * Math.PI + back; $('turn').textContent = back ? 'まえを見る' : 'うしろを見る'; };
 $('mir').onclick = () => { mirror = !mirror; $('mir').classList.toggle('on', mirror); $('v').style.transform = mirror ? 'scaleX(-1)' : ''; };
@@ -499,9 +555,12 @@ const whoUI = () => { $('who').textContent = '出る人：' + WHO[cast.mode]; $(
     b.classList.toggle('on', b.dataset.k === cast.talk);
     b.setAttribute('aria-pressed', b.dataset.k === cast.talk);
 } const k = cast.talk === 'kura'; for (const n of ['guru', 'naru', 'puku'])
-    $(n).style.display = k ? 'none' : ''; $('hold').style.display = k ? '' : 'none'; };
+    $(n).style.display = k ? 'none' : ''; $('hold').style.display = k ? '' : 'none'; $('dance').style.display = k && CV ? '' : 'none'; };
 const talkTo = k => { if (!cast.a[k] || k === cast.talk)
-    return; const o = av; clearTimeout(gt); clearTimeout(ut); for (const n of ['guru', 'naru', 'puku', 'niya', 'hold'])
+    return; const o = av; if (da) {
+    dnext = 0;
+    danceEnd();
+} clearTimeout(gt); clearTimeout(ut); for (const n of ['guru', 'naru', 'puku', 'niya', 'hold'])
     $(n).classList.remove('on'); o.state.guru = o.state.puku = o.state.smirk = o.state.hold = o.state.step = o.state.hop = 0; if (ju) {
     ju = jmore = 0;
     $('jump').classList.remove('on');
@@ -509,10 +568,7 @@ const talkTo = k => { if (!cast.a[k] || k === cast.talk)
     spin = more = 0;
     laps++;
     $('spin').classList.remove('on');
-} if (back) {
-    back = 0;
-    $('turn').textContent = 'うしろを見る';
-} o.state.turn = laps * 2 * Math.PI; cast.talk = k; av = cast.av; av.state.turn = av.cur.turn = laps * 2 * Math.PI; av.state.arms = {}; av.state.hands = {}; av.state.legs = {}; av.state.handMem = null; setV(CV ? CV[k] : Math.min(VO.length - 1, store.get(k === 'kura' ? 'voiceK' : 'voice') ?? (k === 'kura' ? VO.length - 1 : 2))); whoUI(); };
+} o.state.turn = laps * 2 * Math.PI + back; FACE[cast.talk] = [laps, back]; [laps, back] = FACE[k] || [0, 0]; $('turn').textContent = back ? 'まえを見る' : 'うしろを見る'; cast.talk = k; av = cast.av; av.state.turn = laps * 2 * Math.PI + back; av.state.arms = {}; av.state.hands = {}; av.state.legs = {}; av.state.handMem = null; setV(CV ? CV[k] : Math.min(VO.length - 1, store.get(k === 'kura' ? 'voiceK' : 'voice') ?? (k === 'kura' ? VO.length - 1 : 2))); whoUI(); };
 const goWho = async (m) => { if (m !== 'guru' && !cast.a.kura) {
     say(WHO.kura + 'を準備中…');
     kload ||= two().then(M => M.load('./chara2/', files));
@@ -1172,11 +1228,11 @@ else {
         $('yt').style.display = $('pop').style.display = 'none';
 }
 if (rec) {
-    window.vt = { show, fit, aim, cast, goWho, talkTo, get av() { return av; }, C, prep: track, async frame(url, i, fps) { const im = await loadImage(url), r = tracker.read(im, Math.round(i * 1000 / fps) + 1), inf = apply_(r, av.state, mirror); for (let k = i ? 1 : 30; k--;)
+    window.vt = { show, fit, aim, cast, goWho, talkTo, get av() { return av; }, C, moveAll, doSpin, prep: track, async frame(url, i, fps) { const im = await loadImage(url), r = tracker.read(im, Math.round(i * 1000 / fps) + 1), inf = apply_(r, av.state, mirror); for (let k = i ? 1 : 30; k--;)
             av.update(1 / fps); draw(); return { inf, jpg: $('c').toDataURL('image/jpeg', .95) }; }, pose(st, n = 60) { Object.assign(av.state, st); for (let k = n; k--;)
             av.update(1 / 30); draw(); return $('c').toDataURL('image/jpeg', .93); }, warm(st, n) { Object.assign(av.state, st); for (let k = n; k--;)
-            av.update(1 / 24); }, pose60(st) { Object.assign(av.state, st); av.update(1 / 60); draw(); return $('c').toDataURL('image/jpeg', .95); }, pose24(st) { this.warm(st, 1); draw(); return $('c').toDataURL('image/jpeg', .94); }, mirror(v) { mirror = v; }, step(dt, st) { Object.assign(av.state, st); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [pan, $('c').toDataURL('image/jpeg', .9)]; }, spin(dt, st) { Object.assign(av.state, st); if (!spin)
-            $('spin').onclick(); doPan(dt); doSpin(dt); moveAll(dt); draw(); return [spin, $('c').toDataURL('image/jpeg', .93)]; } };
+            av.update(1 / 24); }, pose60(st) { Object.assign(av.state, st); av.update(1 / 60); draw(); return $('c').toDataURL('image/jpeg', .95); }, pose24(st) { this.warm(st, 1); draw(); return $('c').toDataURL('image/jpeg', .94); }, mirror(v) { mirror = v; }, step(dt, st) { Object.assign(av.state, st); doSpin(dt); moveAll(dt); draw(); return [0, $('c').toDataURL('image/jpeg', .9)]; }, spin(dt, st) { Object.assign(av.state, st); if (!spin)
+            $('spin').onclick(); doSpin(dt); moveAll(dt); draw(); return [spin, $('c').toDataURL('image/jpeg', .93)]; } };
 }
 else
     requestAnimationFrame(loop);
