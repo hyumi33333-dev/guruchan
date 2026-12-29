@@ -30,7 +30,7 @@ export function apply(r, st, mirror) {
 // 足が映っていないとき：肩の動きから、体重の移動・ひざの曲げのび・ジャンプを、なんとなく足へ伝える（基準の場所は、ゆっくり追いかけるので、すわる場所がずれても元にもどる）
 function follow(w, n, st, sg, ar) { const G = st.base || (st.base = { n: 0 }); if (!w || w[11].visibility < .5 || w[12].visibility < .5) { st.sway = (st.sway || 0) * .9; st.dip = (st.dip || 0) * .9; st.hop = 0; return; }
   const x = (n[11].x + n[12].x) / 2 * ar, y = (n[11].y + n[12].y) / 2, d = Math.max(.05, Math.hypot((n[11].x - n[12].x) * ar, n[11].y - n[12].y)); if (!G.n) Object.assign(G, { x, y, d }); G.n++; const k = G.n < 45 ? .12 : .008; G.x += (x - G.x) * k; G.y += (y - G.y) * k; G.d += (d - G.d) * Math.max(.03, k);
-  const dead = (v, e) => Math.sign(v) * Math.max(0, Math.abs(v) - e), u = dead((x - G.x) / G.d * sg, .04), v = dead((y - G.y) / G.d, .06); st.sway = clamp(u * 1.5, -1, 1); st.dip = clamp(v * 1.4, 0, 1); st.hop = clamp((-v - .10) * .45, 0, .16); }
+  const dead = (v, e) => Math.sign(v) * Math.max(0, Math.abs(v) - e), u = dead((x - G.x) / G.d * sg, .04), v = dead((y - G.y) / G.d, .06); st.sway = clamp(u * 1.5, -1, 1) * .3 /* 立ち位置はほとんど動かさず、体重の移動だけ少し残す（さんちゃそ 2026-12-29） */; st.dip = clamp(v * 1.4, 0, 1); st.hop = clamp((-v - .10) * .45, 0, .16); }
 // 手：指の曲げ・手のひらの向き・顔のどこにあるか。人の顔の中での場所を、キャラの顔の同じ場所に置きかえる（体の大きさがちがっても、ほっぺにさわればほっぺにとどく）
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], ang = (a, b) => Math.acos(clamp(dot(a, b) / Math.max(1e-9, Math.hypot(...a) * Math.hypot(...b)), -1, 1));
 // 親指：関節の曲がりだけだと、まっすぐのまま手のひらへ倒した親指を「立っている」と読む。親指の先が、手のひらの上（人さし指→小指を 0→1）のどこにあるかで見る。ピースのときは、はっきり外へ出ていなければ折っているとみなす
