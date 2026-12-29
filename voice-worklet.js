@@ -201,6 +201,11 @@ export class Voice {
         }
         this.eq(o);
     }
+    only(a, n) { for (let i = 0; i < n; i++)
+        this.x[(this.t + i) & K] = a ? a[i] : 0; this.t += n; this.p = this.t; this.c = 0; if ((this.h = (this.h || 0) + n) >= 192) {
+        this.h = 0;
+        this.pitch();
+    } }
     eq(o) { this.q.forEach(([b0, b1, b2, a1, a2], k) => { let [x1, x2, y1, y2] = this.z.subarray(k * 4, k * 4 + 4); for (let i = 0; i < o.length; i++) {
         const x = o[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
         x2 = x1;
@@ -210,9 +215,178 @@ export class Voice {
         o[i] = y;
     } this.z.set([x1, x2, y1, y2], k * 4); }); }
 }
+export const NV = [{ mid: 245, k: 1.35 }, { mid: 325, k: 1.2 }];
+const SINC = (() => { const T = {}; return (r, z) => T[r + '/' + z] ||= (() => { const W = Math.ceil(16 * Math.max(1, r)), c = z / Math.max(1, r), P = 128, A = []; for (let p = 0; p <= P; p++) {
+    const a = new Float32Array(2 * W);
+    let s = 0;
+    for (let i = 0; i < 2 * W; i++) {
+        const d = i - W + 1 - p / P, u = Math.PI * d * c;
+        a[i] = (Math.abs(u) < 1e-6 ? 1 : Math.sin(u) / u) * (Math.abs(d) < W ? .5 + .5 * Math.cos(Math.PI * d / W) : 0);
+        s += a[i];
+    }
+    for (let i = 0; i < 2 * W; i++)
+        a[i] /= s;
+    A.push(a);
+} return { W, P, A }; })(); })();
+export class NewVoice {
+    constructor(sr, v, wasm) { this.sr = sr; this.v = v; this.r = sr / 24000; this.e = new WebAssembly.Instance(new WebAssembly.Module(wasm), { env: { m_sin: Math.sin, m_cos: Math.cos, m_exp: Math.exp, m_log: Math.log } }).exports; this.q = []; this.ok = this.on = false; this.w = 0; this.spk = 0; this.lm = Math.log2(230); this.n = 20; this.gi = 1; this.go = 1; this.dn = SINC(this.r, .94); this.up = SINC(1 / this.r, .94); }
+    weights(h) { this.h = h; this.i = 0; this.p = this.e.weights(h.length); this.m = new Float32Array(this.e.memory.buffer, this.p, h.length); }
+    fill() { const h = this.h, n = Math.min(h.length, this.i + 48000), m = this.m; for (let i = this.i; i < n; i++) {
+        const v = h[i], x = v >> 10 & 31, a = v & 1023, y = x ? 2 ** (x - 25) * (1024 + a) : a * 2 ** -24;
+        m[i] = v >> 15 ? -y : y;
+    } this.i = n; if (n === h.length) {
+        this.h = null;
+        this.ok = !!this.e.init();
+        this.io = new Float32Array(this.e.memory.buffer, this.e.io.value, 256);
+    } }
+    start() { const e = this.e; e.reset(); e.setup(this.spk, .7); this.base = this.v.t; this.di = 0; this.f = -1; this.todo = 0; this.O = new Float32Array(8192); this.ow = 0; this.pos = null; this.on = true; }
+    hz(s) { const v = this.v, d = this.sr * .004; let a = v.look(s); if (!a)
+        return v.rough(s); const b = v.look(s - d), c = v.look(s + d), l = Math.log2(a); let q = l * 2, w = 2; for (const u of [b, c])
+        if (u && Math.abs(Math.log2(u) - l) < .2) {
+            q += Math.log2(u);
+            w++;
+        } return 2 ** (q / w); }
+    tone(s) { const P = this.hz(s); if (!P)
+        return 0; const l = Math.log2(this.sr / P), c = NV[this.spk], d = 12 * (l - this.lm); if (Math.abs(d) < 10) {
+        this.n = Math.min(900, this.n + 1);
+        this.lm += (l - this.lm) / this.n;
+    } return c.mid * 2 ** (Math.max(-9, Math.min(11, c.k * d)) / 12); }
+    part() { const e = this.e, t = this.todo++; if (t === 0) {
+        const k = this.f - 2, s = this.base + (k + .5) * 256 * this.r, nx = this.tone(s + 256 * this.r);
+        if (k < 0) {
+            this.nx = nx;
+            this.todo = -1;
+            return;
+        }
+        e.head(this.nx, nx);
+        this.nx = nx;
+    }
+    else if (t < 10)
+        e.blk(t - 1);
+    else {
+        e.last();
+        e.synth();
+        const O = this.O;
+        for (let i = 0; i < 256; i++)
+            O[(this.ow + i) & 8191] = this.io[i] * this.go;
+        this.ow += 256;
+        this.todo = -1;
+    } }
+    run(o) {
+        const n = o.length, v = this.v, x = v.x, { W, P, A } = this.dn, r = this.r;
+        if (this.todo > 0) {
+            const m = Math.ceil(11 * n / (256 * r));
+            for (let i = 0; i < m && this.todo > 0; i++)
+                this.part();
+        }
+        for (;;) {
+            const p = this.base + (this.f + 1) * 256 * r + this.di * r, i0 = Math.floor(p);
+            if (i0 + W >= v.t)
+                break;
+            const a = A[Math.round((p - i0) * P)];
+            let s = 0;
+            for (let i = 0; i < 2 * W; i++)
+                s += a[i] * x[(i0 - W + 1 + i) & K];
+            this.B ||= new Float32Array(256);
+            this.B[this.di++] = s * this.gi;
+            if (this.di === 256) {
+                while (this.todo > 0)
+                    this.part();
+                this.io.set(this.B);
+                this.e.feed();
+                this.di = 0;
+                this.f++;
+                this.todo = 0;
+                this.part();
+            }
+        }
+        const U = this.up;
+        if (this.pos === null) {
+            if (this.ow < 256) {
+                o.fill(0);
+                return false;
+            }
+            this.pos = -(U.W + 2 * Math.ceil(n / r));
+        }
+        for (let i = 0; i < n; i++) {
+            const i0 = Math.floor(this.pos), a = U.A[Math.round((this.pos - i0) * U.P)];
+            let s = 0;
+            for (let j = 0; j < 2 * U.W; j++) {
+                const q = i0 - U.W + 1 + j;
+                if (q >= 0 && q < this.ow)
+                    s += a[j] * this.O[q & 8191];
+            }
+            if (i0 + U.W >= this.ow)
+                this.late = (this.late || 0) + 1;
+            o[i] = s;
+            this.pos += 1 / r;
+        }
+        return this.pos > 1024;
+    }
+}
 if (globalThis.registerProcessor)
     registerProcessor('voice', class extends AudioWorkletProcessor {
-        constructor(o) { super(); this.l = new Voice(sampleRate, o.processorOptions || {}); this.port.onmessage = e => this.l.set(e.data); }
-        process(I, O) { this.l.run(I[0]?.[0], O[0][0]); for (const c of O[0].slice(1))
-            c.set(O[0][0]); return true; }
+        constructor(o) { super(); this.l = new Voice(sampleRate, o.processorOptions || {}); this.d = o.processorOptions || {}; this.w = 0; this.port.onmessage = e => this.msg(e.data); }
+        msg(d) { if (d.wasm) {
+            try {
+                this.nv = new NewVoice(sampleRate, this.l, d.wasm);
+                if (d.lm) {
+                    this.nv.lm = d.lm;
+                    this.nv.n = 300;
+                }
+                this.nv.gi = d.gi ?? 1;
+                this.nv.go = d.go ?? 1;
+                this.nv.weights(d.w);
+            }
+            catch (e) {
+                this.nv = null;
+                this.port.postMessage({ nverr: String(e.message || e) });
+            }
+            return;
+        } this.d = d; this.l.set(d); }
+        process(I, O) {
+            const a = I[0]?.[0], o = O[0][0], l = this.l, v = this.nv;
+            if (v?.h) {
+                v.fill();
+                if (v.ok)
+                    this.port.postMessage({ nv: 1 });
+            }
+            const want = v?.ok && this.d.nv !== undefined;
+            if (want && (!v.on || v.spk !== this.d.nv)) {
+                if (!v.on) {
+                    v.spk = this.d.nv;
+                    v.start();
+                }
+                else {
+                    v.spk = this.d.nv;
+                    v.e.setup(v.spk, .7);
+                }
+            }
+            if (!want && this.w <= 0) {
+                if (v)
+                    v.on = false;
+                l.run(a, o);
+            }
+            else {
+                const g = want && this.w >= 1;
+                if (g)
+                    l.only(a, o.length);
+                else
+                    l.run(a, o);
+                const b = this.b ||= new Float32Array(o.length), up = v.run(b), s = (want && up ? 1 : want ? 0 : -1) / (sampleRate * .03);
+                if (g)
+                    o.set(b);
+                else
+                    for (let i = 0; i < o.length; i++) {
+                        this.w = Math.min(1, Math.max(0, this.w + s));
+                        const w = Math.sin(this.w * Math.PI / 2) ** 2;
+                        o[i] = o[i] * (1 - w) + b[i] * w;
+                    }
+                if (((this.c = (this.c || 0) + 1) & 4095) === 0 && v.n > 200)
+                    this.port.postMessage({ lm: v.lm, late: v.late || 0 });
+            }
+            for (const c of O[0].slice(1))
+                c.set(o);
+            return true;
+        }
     });
