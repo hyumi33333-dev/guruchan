@@ -110,7 +110,7 @@ function fit() {
     let w = innerWidth, h = innerHeight;
     const tall = !rec && h / w > 1.5;
     document.body.classList.toggle('tall', tall);
-    const busy = mr?.state === 'recording';
+    const busy = mr?.state === 'recording' || fit.cam;
     if (tall) {
         if (!busy) {
             const H = Math.min(h, Math.round(w * 16 / 9));
@@ -130,7 +130,7 @@ function fit() {
         R.setSize(w, h, false);
     C.aspect = w / h;
     cast.place(h > w);
-    const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d', top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34) + (da ? .20 : 0), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : P.hip.y - .05, hh = Math.max((top - bot) / 2, (da && cast.talk === 'kura' ? .60 : tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0;
+    const P = cast.P, wide = w > h * 1.15 && rig?.type === 'guru3d', top = P.headTop.y + (wide ? (view === 'full' ? .07 : .10) : rec ? .12 : view === 'up' ? .24 : .34) + (da ? .24 : 0), bot = view === 'full' ? P.ankleL.y - (wide ? .17 : rec || tall ? .24 : .42) : view === 'up' ? P.neck.y - .22 : wide ? P.hip.y + (P.neck.y - P.hip.y) * .34 : P.hip.y - .05, hh = Math.max((top - bot) / 2, (da && cast.talk === 'kura' ? .78 : tall ? view === 'up' ? .30 : .42 : .56) * (av.slim || 1) / C.aspect, cast.half * (view === 'up' ? .8 : 1) / C.aspect), y0 = view === 'full' || cast.duo && h > w ? Math.min((top + bot) / 2, top - hh * .9) : top - hh, y = h > w && (view === 'full' || cast.duo) ? Math.max(y0, hh * .77 - 1) : y0;
     const D = hh / Math.tan(C.fov * Math.PI / 360) + .25, up = rig?.type === 'guru3d' ? .13 : 0;
     const L = show.layout(h > w, view), to = L ? [y, D / L[0], up, -L[1] / 2, L[2] / 2] : [y, D, up, 0, 0];
     if (rec || !cam3)
@@ -387,16 +387,17 @@ $('jump').onclick = () => { if (ju)
     jmore = 1;
 else
     ju = 1e-6; $('jump').classList.add('on'); };
+const fitC = () => { fit.cam = 1; fit(); fit.cam = 0; };
 let da = 0, dmore = 0, dnext = 0;
-const DL = 6, danceEnd = () => { const n = dnext; da = dnext ? 1e-6 : 0; dmore = dnext = 0; $('dance').classList.toggle('on', !!n); fit(); };
+const DP = 2.8, DU = 1.5, DL = DU + DP * 3 + 1.6, danceEnd = () => { const n = dnext; da = dnext ? 1e-6 : 0; dmore = dnext = 0; $('dance').classList.toggle('on', !!n); fitC(); };
 $('dance').onclick = () => { if (cast.talk !== 'kura')
-    return; if (da > DL - 1.3)
+    return; if (da > DL - 1.6)
     dnext = 1;
 else if (da)
     dmore = 1;
 else {
     da = 1e-6;
-    fit();
+    fitC();
 } $('dance').classList.add('on'); };
 function moveAll(dt) {
     if (!ju && !da)
@@ -406,24 +407,23 @@ function moveAll(dt) {
         keep[k] = s[k];
     if (da) {
         da += Math.min(dt, .05);
-        const sm = (a, b) => { const x = Math.min(1, Math.max(0, (da - a) / (b - a))); return x * x * (3 - 2 * x); }, e = DL - .8, g = sm(.35, .95) * (dmore ? 1 : 1 - sm(e - .35, e + .15)), w = 2 * Math.PI * 1.4 * (da - .6), q = g * Math.sin(w), z = g * Math.sin(w - .8), A = {};
-        const p = sm(0, .85) * (dmore ? 1 : 1 - sm(e, e + .75)), pf = sm(.06, .95) * (dmore ? 1 : 1 - sm(e - .04, e + .7)), ta = .42 + (Math.PI - .50 - .42) * p, tf = .46 + (Math.PI - .05 - .46) * pf, H = {};
+        const sm = (a, b) => { const x = Math.min(1, Math.max(0, (da - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); }, e = DL - 1.6, up = (a, b, c, d) => sm(a, b) * (dmore ? 1 : 1 - sm(e + c, e + d)), g = up(.7, 2.2, -1., .5), w = 2 * Math.PI / DP * (da - 1.1), wv = p => g * Math.sin(w - p), A = {}, H = {}, p = up(0, DU, 0, 1.5), pf = up(.12, DU + .15, -.1, 1.4), ta = .42 + (Math.PI - .50 - .42) * p, tf = .46 + (Math.PI - .10 - .46) * pf;
         for (const [n, d] of [['R', -1], ['L', 1]]) {
-            A['arm' + n] = [d * Math.sin(ta) + .16 * q, -Math.cos(ta), .12];
-            A['fore' + n] = [d * Math.sin(tf) + .18 * z, -Math.cos(tf), .12];
+            A['arm' + n] = [d * Math.sin(ta) + .30 * wv(.35), -Math.cos(ta), .12];
+            A['fore' + n] = [d * Math.sin(tf) + .42 * wv(.8), -Math.cos(tf), .12];
             if (pf > .55)
-                H[n] = { dir: [d * .10 + .26 * z, 1, .06], palm: [0, -.05, 1], world: true, curl: [.10, .05, .06, .09, .13] };
+                H[n] = { dir: [d * .10 + .55 * wv(1.3), 1, .06], palm: [0, -.05, 1], world: true, curl: [.10, .05, .06, .09, .13] };
         }
         s.arms = A;
         s.hands = H;
-        s.lean = (s.lean || 0) * (1 - g) + .055 * q;
-        s.sway = (s.sway || 0) * (1 - g) + .30 * q;
-        s.roll = (s.roll || 0) * (1 - .6 * g) + .09 * q;
-        s.pitch = (s.pitch || 0) - .08 * g;
+        s.lean = (s.lean || 0) * (1 - g) + .25 * wv(0);
+        s.sway = (s.sway || 0) * (1 - g) + .85 * wv(-.15);
+        s.roll = (s.roll || 0) * (1 - .6 * g) + .10 * wv(.45);
+        s.pitch = (s.pitch || 0) - .05 * g;
         s.smile = Math.max(s.smile || 0, g);
         s.blinkL = Math.max(s.blinkL || 0, g);
         s.blinkR = Math.max(s.blinkR || 0, g);
-        s.mouth = Math.max(s.mouth || 0, .55 * g);
+        s.mouth = Math.max(s.mouth || 0, .45 * g);
     }
     if (ju) {
         ju += Math.min(dt, .05);
@@ -439,8 +439,8 @@ function moveAll(dt) {
         if (!ju)
             $('jump').classList.remove('on');
     }
-    if (da >= DL - .8 && dmore) {
-        da -= Math.round(1.4 * (DL - 1.75)) / 1.4;
+    if (dmore && da >= DL - 2.6) {
+        da -= DP * 2;
         dmore = 0;
     }
     if (da >= DL)
@@ -460,31 +460,29 @@ const vp = v => ({ semi: v[1], form: v[2], flat: v[3] || 0, warm: v[4] || 0, nv:
 let vi = 0, vo, pol, fi = 0, trial, mic, mr, ac, take, r0 = 0;
 let CV = null;
 const vname = () => CV ? 'ほかの声' + (vi < 4 || vi > 5 ? '：' + VO[vi][0] : '') : '声：' + VO[vi][0];
-const charV = () => { CV = { guru: 4, kura: 5 }; VO[4][0] = '🍥ボイス'; VO[5] = ['🪼ボイス', 1.2, 1.02, .45, 1]; if (rig.enc && !rec) {
-    VO[6] = ['新しい🪼', 1.2, 1.02, .45, 1, 0];
-    VO[7] = ['新しい🍥', 3, 1.08, .3, 1, 1];
-} for (const b of document.querySelectorAll('[data-v]')) {
+const charV = () => { CV = { guru: 4, kura: 5 }; const n = rig.enc && !rec; VO[4] = ['🍥ボイス', 3, 1.08, .3, 1, n ? 1 : undefined]; VO[5] = ['🪼ボイス', 1.2, 1.02, .45, 1, n ? 0 : undefined]; VO[6] = ['おっとり', 3, 1.08, .3, 1]; for (const b of document.querySelectorAll('[data-v]')) {
     b.hidden = b.dataset.v === '5' && $('who').style.display === 'none';
     b.onclick = () => { setV(+b.dataset.v); sndUI(); };
 } setV(CV[cast.talk]); };
 let nvD, nvL;
-const nvLoad = () => nvL ||= (async () => { say('新しい声を読みこんでいます…'); try {
+const nvLoad = () => nvL ||= (async () => { say('声を読みこんでいます…'); try {
     const [w, d] = await Promise.all(['newvoice.wasm', 'voice.enc'].map(f => fetch('./' + f).then(r => { if (!r.ok)
         throw Error(f); return r.arrayBuffer(); }))), k = location.hash.slice(1) || localStorage.getItem('gk'), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']), c = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: 300000 }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     nvD = { wasm: w, w: new Uint16Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, c, d.slice(28))) };
-    say('新しい声の用意ができました。', 2500);
+    say('声の用意ができました。', 2000);
     for (const n of [vo, trial?.c?.vo])
         nvGo(n);
 }
 catch (e) {
     nvL = null;
-    say('新しい声を読みこめませんでした。今までの声で話せます。', 6000);
+    say('声を読みこめませんでした。今までの声で話せます。', 6000);
 } })();
 const nvGo = n => { if (!n || !nvD || n.nvd || VO[vi][5] === undefined)
     return; n.nvd = 1; n.port.onmessage = e => { const d = e.data; if (d.nverr)
-    say('この端末では、新しい声が使えません。今までの声で話せます。', 6000); if (d.lm)
-    store.set('lm', d.lm); if (d.late > 40)
-    n.late = d.late; }; n.port.postMessage({ ...nvD, gi: .42, go: 1.9, lm: store.get('lm') }); };
+    say('この端末では、キャラの声が使えません。今までの声で話せます。', 6000); if (d.slow)
+    say('この端末では計算が追いつかないため、今までの声にもどしました。そのまま話せます。', 8000); if (d.load !== undefined)
+    window.nvLoadQ = d.load; if (d.lm)
+    store.set('lm', d.lm); }; n.port.postMessage({ ...nvD, gi: .42, go: 1.9, lm: store.get('lm') }); };
 const setV = n => { vi = n; store.set(cast.talk === 'kura' ? 'voiceK' : 'voice', vi); $('voice').textContent = vname(); $('voice').classList.toggle('on', CV ? vi < 4 || vi > 5 : vi > 0); for (const b of document.querySelectorAll('[data-v]')) {
     b.classList.toggle('on', +b.dataset.v === vi);
     b.setAttribute('aria-pressed', +b.dataset.v === vi);
@@ -496,7 +494,7 @@ const setV = n => { vi = n; store.set(cast.talk === 'kura' ? 'voiceK' : 'voice',
     nvLoad(); };
 const setF = n => { fi = n; store.set('fin', n); for (const c of [pol, trial?.c?.pol])
     c?.port.postMessage({ amt: n }); };
-$('voice').onclick = () => { setV(CV ? vi === 3 && VO[6] ? 6 : vi < 3 || vi === 6 ? vi + 1 : 0 : (vi + 1) % VO.length); sndUI(); };
+$('voice').onclick = () => { setV(CV ? vi === 3 ? 6 : vi < 3 ? vi + 1 : 0 : (vi + 1) % VO.length); sndUI(); };
 let out, pre, fin, mix, ears, earOn = false, setEcho;
 const store = { get(k) { try {
         return JSON.parse(localStorage.getItem(k));
@@ -513,7 +511,7 @@ const newAC = () => { try {
 catch (e) {
     return new AudioContext();
 } };
-const loadAudio = async (a) => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?8', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
+const loadAudio = async (a) => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?9', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
 function chain(a, m, dest) { const vo = new AudioWorkletNode(a, 'voice', { outputChannelCount: [1], processorOptions: vp(VO[vi]) }), pol = new AudioWorkletNode(a, 'polish', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amt: fi } }), bus = a.createGain(), lev = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS(), wasm: dnw } }), pre = a.createGain(), fin = new AudioWorkletNode(a, 'limit', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' }); lev.port.onmessage = e => { const d = e.data; if (d?.err) {
     console.error('雑音消し', d.err);
     dnst = '雑音消し：動いていません';

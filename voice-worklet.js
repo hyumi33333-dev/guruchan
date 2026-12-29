@@ -345,7 +345,7 @@ if (globalThis.registerProcessor)
             return;
         } this.d = d; this.l.set(d); }
         process(I, O) {
-            const a = I[0]?.[0], o = O[0][0], l = this.l, v = this.nv;
+            const a = I[0]?.[0], o = O[0][0], l = this.l, v = this.slow ? null : this.nv, T = Date.now();
             if (v?.h) {
                 v.fill();
                 if (v.ok)
@@ -384,6 +384,20 @@ if (globalThis.registerProcessor)
                     }
                 if (((this.c = (this.c || 0) + 1) & 4095) === 0 && v.n > 200)
                     this.port.postMessage({ lm: v.lm, late: v.late || 0 });
+            }
+            if (v?.on && this.w >= 1) {
+                this.tt = (this.tt || 0) + Date.now() - T;
+                if ((this.tn = (this.tn || 0) + 1) === 1024) {
+                    const q = this.tt / (1024 * o.length / sampleRate * 1000);
+                    this.ts = q > .8 ? (this.ts || 0) + 1 : 0;
+                    this.port.postMessage({ load: q });
+                    this.tn = this.tt = 0;
+                    if (this.ts > 1) {
+                        this.slow = 1;
+                        this.w = 0;
+                        this.port.postMessage({ slow: 1 });
+                    }
+                }
             }
             for (const c of O[0].slice(1))
                 c.set(o);
