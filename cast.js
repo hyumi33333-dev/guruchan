@@ -6,7 +6,7 @@ export class Cast {
   add(name, av) { const h = new THREE.Group(); h.add(av.group); h.visible = false; this.root.add(h); this.a[name] = { av, h, x: 0, r: 0, t: random() * 9, bl: 1.5, nod: 9, wait: 1.5, loud: 0, on: 0, side: 1 }; return av; }
   get av() { return this.a[this.talk].av; } get duo() { return this.mode === 'duo'; } get other() { return this.duo ? this.a[this.talk === 'guru' ? 'kura' : 'guru'] : null; }
   // tall：縦の画面。ふたりは、少し内がわを向いて並ぶ
-  place(tall) { const d = this.duo ? tall ? .42 : .56 : 0, P = { guru: [-d, .20, .16], kura: [d - .05, -.20, 0] }; for (const k in this.a) { const c = this.a[k], [x, r, z] = P[k] || [0, 0, 0]; c.h.visible = this.duo || k === this.talk; c.h.position.set(x, 0, this.duo ? z : 0); c.h.rotation.y = this.duo ? r : 0; c.side = x < 0 ? 1 : -1; } this.half = this.duo ? d + .50 : 0; }
+  place(tall) { const d = this.duo ? tall ? .42 : .56 : 0, P = { guru: [-d, .20, .44], kura: [d - .05, -.20, -.10] }; for (const k in this.a) { const c = this.a[k], [x, r, z] = P[k] || [0, 0, 0]; c.h.visible = this.duo || k === this.talk; c.h.position.set(x, 0, this.duo ? z : 0); c.h.rotation.y = this.duo ? r : 0; c.side = x < 0 ? 1 : -1; } this.half = this.duo ? d + .50 : 0; }
   // 画面におさめる高さ：映っている全員のうち、いちばん高い頭・低い足
   get P() { const L = Object.values(this.a).filter(c => c.h.visible).map(c => c.av.P); if (L.length < 2) return this.av.P; const f = (k, g) => ({ y: g(...L.map(p => p[k].y)) }); return { headTop: f('headTop', max), neck: f('neck', min), chin: f('chin', min), hip: f('hip', max), ankleL: f('ankleL', min) }; }
   look(cam) { cam.updateMatrixWorld(); for (const k in this.a) { const c = this.a[k]; if (c.h.visible) c.av.look?.(cam); } }
