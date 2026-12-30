@@ -462,41 +462,86 @@ const vp = v => ({ semi: v[1], form: v[2], flat: v[3] || 0, warm: v[4] || 0, nv:
 let vi = 0, vo, pol, fi = 0, trial, mic, mr, ac, take, r0 = 0;
 let CV = null;
 const vname = () => CV ? 'ほかの声' + (vi < 4 || vi > 5 ? '：' + VO[vi][0] : '') : '声：' + VO[vi][0];
-const charV = () => { CV = { guru: 4, kura: 5 }; const n = rig.enc && !rec; VO[4] = ['🍥ボイス', 3, 1.08, .3, 1, n ? 1 : undefined]; VO[5] = ['🪼ボイス', 1.2, 1.02, .45, 1, n ? 0 : undefined]; VO[6] = ['おっとり', 3, 1.08, .3, 1]; for (const b of document.querySelectorAll('[data-v]')) {
+const charV = () => { CV = { guru: 4, kura: 5 }; const n = rig.enc && !rec; VO[4] = ['🍥ボイス', 3, 1.08, .3, 1, n ? 1 : undefined]; VO[5] = ['🪼ボイス', 1.2, 1.02, .45, 1, n ? 0 : undefined]; VO[6] = ['おっとり', 3, 1.08, .3, 1]; if (n) {
+    VO[7] = ['🪼吐息', 1.2, 1.02, .45, 1, 2];
+    VO[8] = ['🪼もっと吐息', 1.2, 1.02, .45, 1, 3];
+} for (const b of document.querySelectorAll('[data-v]')) {
     b.hidden = b.dataset.v === '5' && $('who').style.display === 'none';
     b.onclick = () => { setV(+b.dataset.v); sndUI(); };
 } setV(CV[cast.talk]); };
 let nvD, nvL;
-const nvLoad = () => nvL ||= (async () => { say('声を読みこんでいます…'); try {
-    const [w, d] = await Promise.all(['newvoice.wasm', 'voice.enc'].map(f => fetch('./' + f).then(r => { if (!r.ok)
+const nvLoad = () => nvL ||= (async () => { vst('load'); say('声を読みこんでいます…'); try {
+    const [w, d] = await Promise.all(['newvoice.wasm?2', 'voice.enc'].map(f => fetch('./' + f).then(r => { if (!r.ok)
         throw Error(f); return r.arrayBuffer(); }))), k = location.hash.slice(1) || localStorage.getItem('gk'), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']), c = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: 300000 }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     nvD = { wasm: w, w: new Uint16Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, c, d.slice(28))) };
+    vst('');
     say('声の用意ができました。', 2000);
     for (const n of [vo, trial?.c?.vo])
         nvGo(n);
 }
 catch (e) {
     nvL = null;
+    vst('old', '読みこめません');
     say('声を読みこめませんでした。今までの声で話せます。', 6000);
 } })();
+const vst = (m, t) => { vst.m = m ?? vst.m; vst.t = t ?? vst.t; const q = { load: '（準備中）', old: '（前の声）' }[vst.m] || ''; for (const b of document.querySelectorAll('[data-v]')) {
+    b.dataset.n ||= b.textContent;
+    b.textContent = b.dataset.n + (+b.dataset.v === vi ? q : '');
+} const L = vst.l === undefined ? '' : '（計算 ' + Math.round(vst.l * 100) + '%）'; if (VO[vi][5] !== undefined)
+    $('sdn').textContent = (dnst ? dnst + '　' : '') + '声：' + ({ load: '準備中', now: '新しい声で動いています' + L, back: '新しい声で動いています（裏で計算）' + L, old: '前の声です' + (vst.t ? '（' + vst.t + '）' : '') }[vst.m] || 'マイクを使うと始まります'); };
+const nvBack = (n, why) => { if (n.wk)
+    return; const lost = t => { t = t.replace(/^／/, ''); n.wk?.terminate?.(); n.wk = 1; n.port.postMessage({ wend: 1 }); store.set('nvw', 0); vst('old', t); say('新しい声が動かせず、前の声になっています。ページを読みこみ直すと、もう一度ためします。', 9000); }; try {
+    const w = n.wk = new Worker('voice-worker.js?3', { type: 'module' }), c = new MessageChannel();
+    w.onerror = e => lost(why + '／' + (e.message || '裏の係が開けません'));
+    w.onmessage = e => { const d = e.data; if (d.ready) {
+        n.port.postMessage({ wport: c.port2 }, [c.port2]);
+        store.set('nvw', 1);
+    } if (d.err)
+        lost(why + '／' + d.err); if (d.load !== undefined) {
+        vst.l = d.load;
+        window.nvLoadQ = d.load;
+        if (n.live)
+            vst();
+    } if (d.lm)
+        store.set('lm', d.lm); if (d.slow)
+        lost('計算が追いつきません'); };
+    w.postMessage({ ...nvD, gi: .42, go: 1.9, lm: store.get('lm'), sr: n.context.sampleRate, nv: VO[vi][5] ?? 0, port: c.port1 }, [c.port1]);
+}
+catch (e) {
+    lost(why + '／' + e.message);
+} };
 const nvGo = n => { if (!n || !nvD || n.nvd || VO[vi][5] === undefined)
-    return; n.nvd = 1; n.port.onmessage = e => { const d = e.data; if (d.nverr)
-    say('この端末では、キャラの声が使えません。今までの声で話せます。', 6000); if (d.slow)
-    say('この端末では計算が追いつかないため、今までの声にもどしました。そのまま話せます。', 8000); if (d.load !== undefined)
-    window.nvLoadQ = d.load; if (d.lm)
-    store.set('lm', d.lm); }; n.port.postMessage({ ...nvD, gi: .42, go: 1.9, lm: store.get('lm') }); };
+    return; n.nvd = 1; vst('load'); n.port.onmessage = e => { const d = e.data; if (d.nverr)
+    nvBack(n, d.nverr); if (d.slow)
+    nvBack(n, '計算が追いつきません'); if (d.load !== undefined) {
+    window.nvLoadQ = vst.l = d.load;
+    vst();
+} if (d.now)
+    vst('now'); if (d.back) {
+    n.live = 1;
+    vst('back');
+} if (d.miss) {
+    window.nvMiss = d.miss;
+    window.nvBuf = d.buf;
+} if (d.lm)
+    store.set('lm', d.lm); }; if (store.get('nvw'))
+    nvBack(n, '');
+else
+    n.port.postMessage({ ...nvD, gi: .42, go: 1.9, lm: store.get('lm') }); };
 const setV = n => { vi = n; store.set(cast.talk === 'kura' ? 'voiceK' : 'voice', vi); $('voice').textContent = vname(); $('voice').classList.toggle('on', CV ? vi < 4 || vi > 5 : vi > 0); for (const b of document.querySelectorAll('[data-v]')) {
     b.classList.toggle('on', +b.dataset.v === vi);
     b.setAttribute('aria-pressed', +b.dataset.v === vi);
 } for (const c of [vo, trial?.c?.vo])
     if (c) {
         c.port.postMessage(vp(VO[vi]));
+        if (VO[vi][5] !== undefined)
+            c.wk?.postMessage?.({ nv: VO[vi][5] });
         nvGo(c);
     } if (VO[vi][5] !== undefined)
-    nvLoad(); };
+    nvLoad(); vst(); };
 const setF = n => { fi = n; store.set('fin', n); for (const c of [pol, trial?.c?.pol])
     c?.port.postMessage({ amt: n }); };
-$('voice').onclick = () => { setV(CV ? vi === 3 ? 6 : vi < 3 ? vi + 1 : 0 : (vi + 1) % VO.length); sndUI(); };
+$('voice').onclick = () => { setV(CV ? vi === 3 ? 6 : vi < 3 || (vi > 5 && vi < VO.length - 1) ? vi + 1 : 0 : (vi + 1) % VO.length); sndUI(); };
 let out, pre, fin, mix, ears, earOn = false, setEcho;
 const store = { get(k) { try {
         return JSON.parse(localStorage.getItem(k));
@@ -513,7 +558,7 @@ const newAC = () => { try {
 catch (e) {
     return new AudioContext();
 } };
-const loadAudio = async (a) => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?9', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
+const loadAudio = async (a) => { dnw ||= await fetch('./vendor/rnnoise/rnnoise.wasm').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); await Promise.all(['voice-worklet.js?12', 'ear-worklet.js?2', 'level-worklet.js?6', 'polish-worklet.js?1', 'tap-worklet.js', 'mine-worklet.js?2'].map(f => a.audioWorklet.addModule(f))); };
 function chain(a, m, dest) { const vo = new AudioWorkletNode(a, 'voice', { outputChannelCount: [1], processorOptions: vp(VO[vi]) }), pol = new AudioWorkletNode(a, 'polish', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { amt: fi } }), bus = a.createGain(), lev = new AudioWorkletNode(a, 'level', { numberOfOutputs: 2, outputChannelCount: [1, 1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { start: micS(), wasm: dnw } }), pre = a.createGain(), fin = new AudioWorkletNode(a, 'limit', { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' }); lev.port.onmessage = e => { const d = e.data; if (d?.err) {
     console.error('雑音消し', d.err);
     dnst = '雑音消し：動いていません';
@@ -522,7 +567,7 @@ else if (d?.sr)
     dnst = '雑音消し：' + (d.dn ? '動いています' : '動いていません') + '（' + d.sr / 1000 + 'kHz）';
 else
     store.set('mic' + micB, d); if (d?.err || d?.sr)
-    $('sdn').textContent = dnst; }; m.connect(lev).connect(vo).connect(pol).connect(bus); pre.connect(fin).connect(dest); const mix = mixer(a, bus, lev, pre, bgmUrl(), bl); mix.voice(vdb, .001); nvGo(vo); return { vo, pol, bus, lev, pre, fin, mix }; }
+    $('sdn').textContent = dnst, vst(); }; m.connect(lev).connect(vo).connect(pol).connect(bus); pre.connect(fin).connect(dest); const mix = mixer(a, bus, lev, pre, bgmUrl(), bl); mix.voice(vdb, .001); nvGo(vo); return { vo, pol, bus, lev, pre, fin, mix }; }
 const ses = t => { try {
     if (navigator.audioSession)
         navigator.audioSession.type = t;
@@ -770,7 +815,7 @@ const keepSnd = (p, a, node) => { const t = new AudioWorkletNode(a, 'tap', { num
     node.disconnect(t);
 }
 catch (e) { } if (trial !== p)
-    return; const h = new Float32Array(L.length * 1024); L.forEach((v, i) => h.set(v, i * 1024)); const raw = p.buf.getChannelData(0), N = [{ name: 'マイク', rate: a.sampleRate, n: raw.length }, { name: '聞こえた音', rate: a.sampleRate, n: h.length, gap, late: Math.round(performance.now() - w0 - (last - t0) * 1000) }]; probe = new File([wav([raw, h], JSON.stringify({ parts: N, micB, mic: micS(), voice: vi, bgm: bv, vdb, dn: dnst, ua: navigator.userAgent }))], `音の確認_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' }); $('sps').style.display = ''; if (p.c)
+    return; const h = new Float32Array(L.length * 1024); L.forEach((v, i) => h.set(v, i * 1024)); const raw = p.buf.getChannelData(0), N = [{ name: 'マイク', rate: a.sampleRate, n: raw.length }, { name: '聞こえた音', rate: a.sampleRate, n: h.length, gap, late: Math.round(performance.now() - w0 - (last - t0) * 1000) }]; probe = new File([wav([raw, h], JSON.stringify({ parts: N, micB, mic: micS(), voice: vi, bgm: bv, vdb, dn: dnst, nv: { m: vst.m, t: vst.t, load: vst.l, miss: window.nvMiss, buf: window.nvBuf }, ua: navigator.userAgent }))], `音の確認_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.wav`, { type: 'audio/wav' }); $('sps').style.display = ''; if (p.c)
     smsg('くり返し流れます。つまみと声を、好きなところに合わせてください。雑音が気になるときは「ファイルを保存」を押して、作った人に送ってください。'); }; node.connect(t); };
 const ptEnd = () => { ptStop(); trial?.st?.getTracks().forEach(t => t.stop()); try {
     trial?.a?.close();

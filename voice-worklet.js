@@ -215,7 +215,7 @@ export class Voice {
         o[i] = y;
     } this.z.set([x1, x2, y1, y2], k * 4); }); }
 }
-export const NV = [{ mid: 245, k: 1.35 }, { mid: 325, k: 1.2 }];
+export const NV = [{ mid: 245, k: 1.35, br: 0 }, { mid: 325, k: 1.2, br: 0 }, { s: 0, mid: 232, k: 1.45, br: .5 }, { s: 0, mid: 222, k: 1.5, br: 1 }];
 const SINC = (() => { const T = {}; return (r, z) => T[r + '/' + z] ||= (() => { const W = Math.ceil(16 * Math.max(1, r)), c = z / Math.max(1, r), P = 128, A = []; for (let p = 0; p <= P; p++) {
     const a = new Float32Array(2 * W);
     let s = 0;
@@ -228,6 +228,8 @@ const SINC = (() => { const T = {}; return (r, z) => T[r + '/' + z] ||= (() => {
         a[i] /= s;
     A.push(a);
 } return { W, P, A }; })(); })();
+export const CONS = { on: 1, d: .0815, a: .75, g: 1.15 };
+const hp = (sr, f) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), a = Math.sin(w) / 1.414, k = 1 + a; return [(1 + c) / 2 / k, -(1 + c) / k, (1 + c) / 2 / k, -2 * c / k, (1 - a) / k]; };
 export class NewVoice {
     constructor(sr, v, wasm) { this.sr = sr; this.v = v; this.r = sr / 24000; this.e = new WebAssembly.Instance(new WebAssembly.Module(wasm), { env: { m_sin: Math.sin, m_cos: Math.cos, m_exp: Math.exp, m_log: Math.log } }).exports; this.q = []; this.ok = this.on = false; this.w = 0; this.spk = 0; this.lm = Math.log2(230); this.n = 20; this.gi = 1; this.go = 1; this.dn = SINC(this.r, .94); this.up = SINC(1 / this.r, .94); }
     weights(h) { this.h = h; this.i = 0; this.p = this.e.weights(h.length); this.m = new Float32Array(this.e.memory.buffer, this.p, h.length); }
@@ -239,17 +241,34 @@ export class NewVoice {
         this.ok = !!this.e.init();
         this.io = new Float32Array(this.e.memory.buffer, this.e.io.value, 256);
     } }
-    start() { const e = this.e; e.reset(); e.setup(this.spk, .7); this.base = this.v.t; this.di = 0; this.f = -1; this.todo = 0; this.O = new Float32Array(8192); this.ow = 0; this.pos = null; this.on = true; }
+    tune() { const e = this.e, c = NV[this.spk]; e.setup(c.s ?? this.spk, .7); e.breath?.(c.br || 0); }
+    start() { const e = this.e; e.reset(); this.tune(); this.base = this.v.t; this.di = 0; this.f = -1; this.todo = 0; this.ds = null; this.un = this.od = 0; this.O = new Float32Array(8192); this.ow = 0; this.pos = null; this.on = true; }
     hz(s) { const v = this.v, d = this.sr * .004; let a = v.look(s); if (!a)
         return v.rough(s); const b = v.look(s - d), c = v.look(s + d), l = Math.log2(a); let q = l * 2, w = 2; for (const u of [b, c])
         if (u && Math.abs(Math.log2(u) - l) < .2) {
             q += Math.log2(u);
             w++;
         } return 2 ** (q / w); }
-    tone(s) { const P = this.hz(s); if (!P)
-        return 0; const l = Math.log2(this.sr / P), c = NV[this.spk], d = 12 * (l - this.lm); if (Math.abs(d) < 10) {
+    tone(s) { const P = this.hz(s); if (!P) {
+        if (++this.un > 3)
+            this.ds = null;
+        return 0;
+    } this.un = 0; const l = Math.log2(this.sr / P), c = NV[this.spk]; let d = 12 * (l - this.lm); if (Math.abs(d) < 10) {
         this.n = Math.min(900, this.n + 1);
         this.lm += (l - this.lm) / this.n;
+    } if (this.ds != null) {
+        if (Math.abs(d - this.ds) > 5 && this.od < 3) {
+            this.od++;
+            d = this.ds;
+        }
+        else {
+            this.od = 0;
+            d = this.ds += (d - this.ds) * .5;
+        }
+    }
+    else {
+        this.ds = d;
+        this.od = 0;
     } return c.mid * 2 ** (Math.max(-9, Math.min(11, c.k * d)) / 12); }
     part() { const e = this.e, t = this.todo++; if (t === 0) {
         const k = this.f - 2, s = this.base + (k + .5) * 256 * this.r, nx = this.tone(s + 256 * this.r);
@@ -321,13 +340,40 @@ export class NewVoice {
             o[i] = s;
             this.pos += 1 / r;
         }
+        if (CONS.on)
+            this.cons(o);
         return this.pos > 1024;
     }
+    cons(o) { const v = this.v, x = v.x, n = o.length, sr = this.sr, D = Math.round(sr * CONS.d), t0 = v.t - n - D, C = this.cq ||= hp(sr, 700), z = this.cz ||= new Float32Array(4), up = 1 - Math.exp(-1 / (sr * .003)), dn = 1 - Math.exp(-1 / (sr * .006)); for (let h = 0; h < n; h += 64) {
+        const s = t0 + h + 32, w = v.look(s + sr * .004) || v.look(s - sr * .004) || v.rough(s) ? 0 : 1, e = Math.min(n, h + 64);
+        for (let i = h; i < e; i++) {
+            this.cu = (this.cu || 0) + (w - (this.cu || 0)) * (w ? up : dn);
+            const a = x[(t0 + i) & K], b = C[0] * a + C[1] * z[0] + C[2] * z[1] - C[3] * z[2] - C[4] * z[3];
+            z[1] = z[0];
+            z[0] = a;
+            z[3] = z[2];
+            z[2] = b;
+            o[i] = o[i] * (1 - CONS.a * this.cu) + b * CONS.g * this.cu;
+        }
+    } }
 }
 if (globalThis.registerProcessor)
     registerProcessor('voice', class extends AudioWorkletProcessor {
         constructor(o) { super(); this.l = new Voice(sampleRate, o.processorOptions || {}); this.d = o.processorOptions || {}; this.w = 0; this.port.onmessage = e => this.msg(e.data); }
-        msg(d) { if (d.wasm) {
+        msg(d) { if (d.wport) {
+            this.W?.p.close();
+            this.W = d.wport ? { p: d.wport, r: new Float32Array(32768), i: 0, o: 0, go: 0, J: Math.round(sampleRate * .09), x: 0, a: new Float32Array(512), n: 0, k: 0, miss: 0 } : null;
+            d.wport.onmessage = e => { const W = this.W, a = e.data; if (!W)
+                return; for (let i = 0; i < a.length; i++)
+                W.r[(W.i + i) & 32767] = a[i]; W.i += a.length; };
+            return;
+        } if (d.wend) {
+            this.W?.p.close();
+            this.W = null;
+            this.slow = 1;
+            this.w = 0;
+            return;
+        } if (d.wasm) {
             try {
                 this.nv = new NewVoice(sampleRate, this.l, d.wasm);
                 if (d.lm) {
@@ -344,12 +390,80 @@ if (globalThis.registerProcessor)
             }
             return;
         } this.d = d; this.l.set(d); }
+        back(a, b) {
+            const W = this.W, n = b.length;
+            for (let i = 0; i < n; i++)
+                W.a[W.n + i] = a ? a[i] : 0;
+            if ((W.n += n) >= 512) {
+                const c = W.a;
+                W.a = new Float32Array(512);
+                W.n = 0;
+                W.p.postMessage(c, [c.buffer]);
+            }
+            const have = W.i - W.o;
+            if (!W.go) {
+                b.fill(0);
+                if (have >= W.J)
+                    W.go = 1;
+                return !!W.x;
+            }
+            if (have < n) {
+                W.go = 0;
+                W.miss++;
+                W.J = Math.min(sampleRate * .3, W.J * 1.35) | 0;
+                this.port.postMessage({ miss: W.miss, buf: W.J / sampleRate });
+                for (let i = 0; i < n; i++)
+                    b[i] = i < have ? W.r[(W.o + i) & 32767] * (1 - i / have) : 0;
+                W.o += Math.max(0, have);
+                return true;
+            }
+            if (have > W.J + sampleRate * .15)
+                W.o = W.i - W.J;
+            for (let i = 0; i < n; i++)
+                b[i] = W.r[(W.o + i) & 32767];
+            W.o += n;
+            W.x = 1;
+            return true;
+        }
         process(I, O) {
             const a = I[0]?.[0], o = O[0][0], l = this.l, v = this.slow ? null : this.nv, T = Date.now();
             if (v?.h) {
                 v.fill();
                 if (v.ok)
                     this.port.postMessage({ nv: 1 });
+            }
+            const W = this.W && this.d.nv !== undefined ? this.W : null;
+            if (W) {
+                const n = o.length, b = this.b ||= new Float32Array(n), up = this.back(a, b);
+                if (W.k >= 1)
+                    l.only(a, n);
+                else {
+                    const g = v?.on && this.w >= 1;
+                    if (g) {
+                        l.only(a, n);
+                        v.run(o);
+                    }
+                    else
+                        l.run(a, o);
+                }
+                for (let i = 0; i < n; i++) {
+                    if (up)
+                        W.k = Math.min(1, W.k + 1 / (sampleRate * .03));
+                    const w = Math.sin(W.k * Math.PI / 2) ** 2;
+                    o[i] = W.k >= 1 ? b[i] : o[i] * (1 - w) + b[i] * w;
+                }
+                if (W.k >= 1) {
+                    if (v)
+                        v.on = false;
+                    this.w = 0;
+                    if (!W.said) {
+                        W.said = 1;
+                        this.port.postMessage({ back: 1 });
+                    }
+                }
+                for (const c of O[0].slice(1))
+                    c.set(o);
+                return true;
             }
             const want = v?.ok && this.d.nv !== undefined;
             if (want && (!v.on || v.spk !== this.d.nv)) {
@@ -359,7 +473,7 @@ if (globalThis.registerProcessor)
                 }
                 else {
                     v.spk = this.d.nv;
-                    v.e.setup(v.spk, .7);
+                    v.tune();
                 }
             }
             if (!want && this.w <= 0) {
@@ -374,8 +488,13 @@ if (globalThis.registerProcessor)
                 else
                     l.run(a, o);
                 const b = this.b ||= new Float32Array(o.length), up = v.run(b), s = (want && up ? 1 : want ? 0 : -1) / (sampleRate * .03);
-                if (g)
+                if (g) {
                     o.set(b);
+                    if (!this.said) {
+                        this.said = 1;
+                        this.port.postMessage({ now: 1 });
+                    }
+                }
                 else
                     for (let i = 0; i < o.length; i++) {
                         this.w = Math.min(1, Math.max(0, this.w + s));
@@ -389,14 +508,10 @@ if (globalThis.registerProcessor)
                 this.tt = (this.tt || 0) + Date.now() - T;
                 if ((this.tn = (this.tn || 0) + 1) === 1024) {
                     const q = this.tt / (1024 * o.length / sampleRate * 1000);
-                    this.ts = q > .8 ? (this.ts || 0) + 1 : 0;
                     this.port.postMessage({ load: q });
                     this.tn = this.tt = 0;
-                    if (this.ts > 1) {
-                        this.slow = 1;
-                        this.w = 0;
+                    if (q > .6)
                         this.port.postMessage({ slow: 1 });
-                    }
                 }
             }
             for (const c of O[0].slice(1))
