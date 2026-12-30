@@ -1,10 +1,22 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>録画を取り出す</title>
 <style>*{box-sizing:border-box}body{margin:0;padding:24px 18px 60px;background:#f7f3ee;color:#4a3f45;font:17px/1.7 system-ui,"Hiragino Maru Gothic ProN",sans-serif}main{max-width:520px;margin:auto}h1{font-size:23px;margin:0 0 6px}p{margin:0 0 14px}.c{background:#fff;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #0001}.c b{display:block}button,a.b{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;background:#e98aa6;color:#fff;font:700 17px/1.4 inherit;font-family:inherit;text-align:center;text-decoration:none}button.s,a.s{background:#ece4e6;color:#4a3f45}button:disabled{opacity:.55}video{width:100%;max-height:52vh;border-radius:12px;background:#000;margin-top:10px}.m{font-size:15px;color:#7a6b72;margin:8px 0 0}</style>
-<main><h1>録画を取り出す</h1><p>この端末の中に残っている録画です。キャラは動かさないので、軽く開けます。</p><div id="L">さがしています…</div><a class="b s" id="back" href="./">キャラのページへもどる</a></main>
+<main><h1>録画を取り出す</h1><p>この端末の中に残っている録画です。キャラは動かさないので、軽く開けます。</p><p id="was" class="m"></p><div id="L">さがしています…</div><a class="b s" id="back" href="./">キャラのページへもどる</a></main>
 <script type="module">
 import * as tape from './tape.js?3';
 const $ = i => document.getElementById(i), el = (t, p, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; }, mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
 $('back').href = './' + location.hash;
+const at = v => { try {
+    v ? localStorage.setItem('takeAt', v) : localStorage.removeItem('takeAt');
+}
+catch (e) { } };
+let was = '';
+try {
+    was = localStorage.getItem('takeAt') || '';
+}
+catch (e) { }
+at('');
+if (was)
+    $('was').textContent = '前回は「' + was + '」の所で止まりました。この文を、作った人に伝えてください。';
 const L = await tape.list();
 $('L').textContent = '';
 let url, open_;
@@ -17,22 +29,27 @@ L.forEach(t => {
         b.disabled = true;
         m.textContent = '用意しています…';
         open_?.();
+        at('用意の始まり');
         try {
-            const f = await tape.load(t, p => { m.textContent = `用意しています… ${Math.round(p * 100)}%`; });
+            const f = await tape.load(t, p => { const q = Math.round(p * 100); m.textContent = `用意しています… ${q}%`; at(`用意 ${q}%（${t.n}こ）`); });
+            at('');
             url = URL.createObjectURL(f);
-            const v = el('video', { controls: true, playsInline: true, preload: 'metadata', src: url }), can = navigator.canShare?.({ files: [f] }), s = el('button', { textContent: '写真に入れる・送る' }), a = el('a', { className: 'b s', textContent: 'ファイルに保存', href: url, download: f.name });
+            const v = el('video', { controls: true, playsInline: true, preload: 'none' }), see = el('button', { className: 's', textContent: '中を見る' }), can = navigator.canShare?.({ files: [f] }), s = el('button', { textContent: '写真に入れる・送る' }), a = el('a', { className: 'b s', textContent: 'ファイルに保存', href: url, download: f.name });
             const done = () => { tape.saved(t.id).catch(() => { }); };
-            s.onclick = () => navigator.share({ files: [f] }).then(() => { done(); m.textContent = '送りました。写真アプリに入ったか、見てください。録画はこの端末の中にも残っています。'; }, e => { if (e.name !== 'AbortError')
+            v.style.display = 'none';
+            see.onclick = () => { at('中を見る ' + mb(f.size)); v.style.display = ''; v.src = url; v.onloadeddata = () => at(''); v.load(); see.style.display = 'none'; };
+            s.onclick = () => (at('写真に入れる ' + mb(f.size)), navigator.share({ files: [f] })).then(() => { at(''); done(); m.textContent = '送りました。写真アプリに入ったか、見てください。録画はこの端末の中にも残っています。'; }, e => { at(''); if (e.name !== 'AbortError')
                 m.textContent = 'うまく送れませんでした。「ファイルに保存」をためしてください。'; });
             a.onclick = () => { done(); m.textContent = '「ファイル」アプリの「ダウンロード」で、開けるか見てください。'; };
             v.onerror = () => { m.textContent = 'ここでは再生できませんが、保存はできます。'; };
-            const P = [v, ...(can ? [s] : []), a];
+            const P = [...(can ? [s] : []), a, see, v];
             b.style.display = 'none';
             m.before(...P);
             m.textContent = `${mb(f.size)}。「写真に入れる・送る」→「ビデオを保存」で、写真アプリに入ります。`;
             open_ = () => { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); P.forEach(x => x.remove()); b.style.display = ''; b.disabled = false; m.textContent = ''; open_ = null; };
         }
         catch (e) {
+            at('');
             b.disabled = false;
             m.textContent = 'ひらけませんでした。（' + (e.message || e.name) + '）';
         }
