@@ -416,6 +416,7 @@ function moveAll(dt) {
         }
         s.arms = A;
         s.hands = H;
+        s.flow = g;
         s.lean = (s.lean || 0) * (1 - g) + .25 * wv(0);
         s.sway = (s.sway || 0) * (1 - g) + .85 * wv(-.15);
         s.roll = (s.roll || 0) * (1 - .6 * g) + .10 * wv(.45);
@@ -433,6 +434,7 @@ function moveAll(dt) {
     }
     cast.update(dt);
     Object.assign(s, keep);
+    s.flow = 0;
     if (ju >= 1.15) {
         ju = jmore ? 1e-6 : 0;
         jmore = 0;
