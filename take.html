@@ -2,14 +2,40 @@
 <style>*{box-sizing:border-box}body{margin:0;padding:24px 18px 60px;background:#f7f3ee;color:#4a3f45;font:17px/1.7 system-ui,"Hiragino Maru Gothic ProN",sans-serif}main{max-width:520px;margin:auto}h1{font-size:23px;margin:0 0 6px}p{margin:0 0 14px}.c{background:#fff;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #0001}.c b{display:block}button,a.b{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;background:#e98aa6;color:#fff;font:700 17px/1.4 inherit;font-family:inherit;text-align:center;text-decoration:none}button.s,a.s{background:#ece4e6;color:#4a3f45}button:disabled{opacity:.55}video{width:100%;max-height:52vh;border-radius:12px;background:#000;margin-top:10px}.m{font-size:15px;color:#7a6b72;margin:8px 0 0}</style>
 <main><h1>録画を取り出す</h1><p>この端末の中に残っている録画です。キャラは動かさないので、軽く開けます。</p><div id="L">さがしています…</div><a class="b s" id="back" href="./">キャラのページへもどる</a></main>
 <script type="module">
-// キャラを読みこまず、端末の中の録画だけを出すページ。キャラのページが落ちたときも、ここから保存できる。何も送らず、何も消さない
 import * as tape from './tape.js?3';
-const $ = i => document.getElementById(i), el = (t, p, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; }, mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB'; $('back').href = './' + location.hash;
-const L = await tape.list(); $('L').textContent = ''; let url, open_;
-if (!L.length) $('L').append(el('div', { className: 'c' }, 'この端末のこのブラウザには、録画が見つかりませんでした。録画したときと同じブラウザ（Safari など）で開いてください。ホーム画面のアイコンから使ったときは、アイコンの方で開いてください。'));
-L.forEach(t => { const m = el('p', { className: 'm' }), b = el('button', { textContent: 'この録画をひらく' }), box = el('div', { className: 'c' }, el('b', { textContent: new Date(t.at).toLocaleString('ja-JP') + ' の録画' }), t.saved ? '一度保存しました' : 'まだ保存していません', b, m); $('L').append(box);
-  b.onclick = async () => { b.disabled = true; m.textContent = '用意しています…'; open_?.(); try { const f = await tape.load(t, p => { m.textContent = `用意しています… ${Math.round(p * 100)}%`; }); url = URL.createObjectURL(f); const v = el('video', { controls: true, playsInline: true, preload: 'metadata', src: url }), can = navigator.canShare?.({ files: [f] }), s = el('button', { textContent: '写真に入れる・送る' }), a = el('a', { className: 'b s', textContent: 'ファイルに保存', href: url, download: f.name }); const done = () => { tape.saved(t.id).catch(() => {}); };
-      s.onclick = () => navigator.share({ files: [f] }).then(() => { done(); m.textContent = '送りました。写真アプリに入ったか、見てください。録画はこの端末の中にも残っています。'; }, e => { if (e.name !== 'AbortError') m.textContent = 'うまく送れませんでした。「ファイルに保存」をためしてください。'; }); a.onclick = () => { done(); m.textContent = '「ファイル」アプリの「ダウンロード」で、開けるか見てください。'; };
-      v.onerror = () => { m.textContent = 'ここでは再生できませんが、保存はできます。'; }; const P = [v, ...(can ? [s] : []), a]; b.style.display = 'none'; m.before(...P); m.textContent = `${mb(f.size)}。「写真に入れる・送る」→「ビデオを保存」で、写真アプリに入ります。`; open_ = () => { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); P.forEach(x => x.remove()); b.style.display = ''; b.disabled = false; m.textContent = ''; open_ = null; }; }
-    catch (e) { b.disabled = false; m.textContent = 'ひらけませんでした。（' + (e.message || e.name) + '）'; } }; });
+const $ = i => document.getElementById(i), el = (t, p, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; }, mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
+$('back').href = './' + location.hash;
+const L = await tape.list();
+$('L').textContent = '';
+let url, open_;
+if (!L.length)
+    $('L').append(el('div', { className: 'c' }, 'この端末のこのブラウザには、録画が見つかりませんでした。録画したときと同じブラウザ（Safari など）で開いてください。ホーム画面のアイコンから使ったときは、アイコンの方で開いてください。'));
+L.forEach(t => {
+    const m = el('p', { className: 'm' }), b = el('button', { textContent: 'この録画をひらく' }), box = el('div', { className: 'c' }, el('b', { textContent: new Date(t.at).toLocaleString('ja-JP') + ' の録画' }), t.saved ? '一度保存しました' : 'まだ保存していません', b, m);
+    $('L').append(box);
+    b.onclick = async () => {
+        b.disabled = true;
+        m.textContent = '用意しています…';
+        open_?.();
+        try {
+            const f = await tape.load(t, p => { m.textContent = `用意しています… ${Math.round(p * 100)}%`; });
+            url = URL.createObjectURL(f);
+            const v = el('video', { controls: true, playsInline: true, preload: 'metadata', src: url }), can = navigator.canShare?.({ files: [f] }), s = el('button', { textContent: '写真に入れる・送る' }), a = el('a', { className: 'b s', textContent: 'ファイルに保存', href: url, download: f.name });
+            const done = () => { tape.saved(t.id).catch(() => { }); };
+            s.onclick = () => navigator.share({ files: [f] }).then(() => { done(); m.textContent = '送りました。写真アプリに入ったか、見てください。録画はこの端末の中にも残っています。'; }, e => { if (e.name !== 'AbortError')
+                m.textContent = 'うまく送れませんでした。「ファイルに保存」をためしてください。'; });
+            a.onclick = () => { done(); m.textContent = '「ファイル」アプリの「ダウンロード」で、開けるか見てください。'; };
+            v.onerror = () => { m.textContent = 'ここでは再生できませんが、保存はできます。'; };
+            const P = [v, ...(can ? [s] : []), a];
+            b.style.display = 'none';
+            m.before(...P);
+            m.textContent = `${mb(f.size)}。「写真に入れる・送る」→「ビデオを保存」で、写真アプリに入ります。`;
+            open_ = () => { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); P.forEach(x => x.remove()); b.style.display = ''; b.disabled = false; m.textContent = ''; open_ = null; };
+        }
+        catch (e) {
+            b.disabled = false;
+            m.textContent = 'ひらけませんでした。（' + (e.message || e.name) + '）';
+        }
+    };
+});
 </script></html>
